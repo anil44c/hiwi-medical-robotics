@@ -22,13 +22,13 @@ const abdomenOrgans=[
    62
   ],
   "box": [
-   152.8,
-   209,
-   272,
-   168
+   135,
+   142,
+   228,
+   140
   ],
-  "path": "M157.6 356.2 C156 300.2 172 231.4 215.2 221.8 C239.2 215.4 276 212.2 295.2 218.6 C317.6 221.8 324 241 320.8 260.2 L314.4 313 Q312.8 327.4 296.8 329 L266.4 333.8 Q242.4 333.8 218.4 353 C200.8 365.8 167.2 377 157.6 362.6 Z M325.6 245.8 Q325.6 228.2 338.4 229.8 C370.4 229.8 399.2 239.4 418.4 250.6 Q410.4 274.6 380 292.2 L344.8 322.6 Q332 333.8 322.4 322.6 Z",
-  "details": "",
+  "path": "M154 193 C164 164 216 150 273 158 C301 163 329 175 350 191 C339 214 307 227 280 235 C250 244 217 256 177 269 C156 257 146 231 154 193 Z",
+  "details": "M173 196 C207 169 262 174 285 179 M183 254 Q247 232 319 204",
   "fact": [
    "I process nutrients and make bile, which helps digest fats.",
    "Ich verarbeite Nährstoffe und bilde Galle. Sie hilft bei der Fettverdauung."
@@ -58,13 +58,13 @@ const abdomenOrgans=[
    75
   ],
   "box": [
-   242.40000000000003,
-   242.60000000000002,
-   203.20000000000002,
-   155.20000000000002
+   298,
+   166,
+   121,
+   145
   ],
-  "path": "M418.4 250.6 C440.8 271.4 442.4 319.4 428 345 C415.2 373.8 384.8 388.2 349.6 389.8 C319.2 391.4 298.4 381.8 285.6 361 Q276 343.4 271.2 369 Q269.6 378.6 260 375.4 Q244 372.2 248.8 359.4 Q252 341.8 263.2 335.4 Q272.8 330.6 296.8 330.6 Q330.4 341.8 348 321 C373.6 290.6 405.6 279.4 418.4 250.6 Z",
-  "details": "",
+  "path": "M331 175 L347 175 L347 207 C358 192 374 190 387 200 C409 218 407 241 396 262 C382 286 360 302 340 296 C318 291 305 275 303 260 L321 249 C326 264 339 272 351 265 C365 255 360 247 348 241 C331 238 328 223 330 208 Z",
+  "details": "M378 207 Q401 238 374 275 M322 280 Q345 293 361 283",
   "fact": [
    "I mix food with digestive juices.",
    "Ich mische Nahrung mit Verdauungssäften."
@@ -94,12 +94,14 @@ const abdomenOrgans=[
    83
   ],
   "box": [
-   184.8,
-   380.20000000000005,
-   244.8,
-   206.4
+   180,
+   249,
+   230,
+   285
   ],
-  "path": "M202.4 386.6 Q239.2 413.8 295.2 423.4 Q357.6 434.6 407.2 399.4 L420 394.6 Q416.8 429.8 421.6 457 C418.4 492.2 384.8 514.6 368.8 540.2 L351.2 572.2 Q332 565.8 311.2 565.8 Q287.2 559.4 266.4 580.2 Q245.6 564.2 224.8 545 L215.2 525.8 C208.8 493.8 189.6 461.8 196 431.4 Z",
+  "stroke": true,
+  "width": 15,
+  "path": "M310 259 C291 248 264 253 260 271 C251 310 270 323 295 314 Q321 304 328 289 C336 277 358 298 360 315 C361 331 388 326 389 346 C391 369 343 361 322 350 C299 338 265 340 248 353 C229 366 251 379 285 368 C321 357 370 372 382 388 C396 408 360 411 333 394 C304 377 251 383 225 399 C204 414 240 429 276 412 C311 396 354 416 371 431 C390 447 358 460 329 439 C301 420 258 428 233 442 C212 456 246 470 277 454 C310 438 362 460 373 479 C384 500 351 504 322 483 C293 463 252 474 235 488 C218 503 247 516 274 500 C295 486 323 504 315 521 C303 543 266 535 244 515 Q225 499 197 501",
   "details": "",
   "detailWidth": 3,
   "fact": [
@@ -131,13 +133,15 @@ const abdomenOrgans=[
    117
   ],
   "box": [
-   141.60000000000002,
-   329,
-   328,
-   265.6
+   160,
+   284,
+   285,
+   316
   ],
-  "path": "M181.6 359.4 C220 377 232.8 383.4 268 380.2 Q287.2 377 298.4 378.6 C327.2 396.2 373.6 393 404 373.8 Q424.8 356.2 431.2 335.4 Q450.4 332.2 458.4 345 C455.2 393 471.2 445.8 456.8 487.4 Q434.4 549.8 360.8 588.2 L349.6 573.8 Q364 553 370.4 535.4 C388 509.8 423.2 485.8 424.8 450.6 Q421.6 410.6 423.2 388.2 C392.8 420.2 348 434.6 301.6 428.2 Q239.2 428.2 197.6 397.8 C188 441 194.4 471.4 212 495.4 Q239.2 516.2 223.2 543.4 Q205.6 569 184.8 541.8 C159.2 514.6 144.8 495.4 148 455.4 L152.8 386.6 Q152.8 370.6 160.8 365.8 Q170.4 370.6 181.6 359.4 Z",
-  "details": "",
+  "stroke": true,
+  "width": 26,
+  "path": "M194 521 C184 512 188 490 188 467 C184 415 190 365 184 337 Q180 308 204 315 C251 332 293 352 341 339 C373 330 392 304 408 301 Q426 298 421 326 C413 379 424 448 409 490 C401 517 372 524 346 513 C328 504 313 514 319 529 C326 544 351 546 338 560 Q318 574 302 570 L301 588",
+  "details": "M179 365 Q188 370 199 366 M177 415 Q187 420 200 417 M177 469 Q188 473 200 469 M239 321 l-4 12 M285 333 l-1 13 M370 321 l5 12 M411 376 q9 4 18 0 M410 431 q9 4 17 1 M391 503 l9 8",
   "detailWidth": 3,
   "fact": [
    "I absorb water and help form stool.",
@@ -168,13 +172,13 @@ const abdomenOrgans=[
    38
   ],
   "box": [
-   220,
-   329,
-   46.400000000000006,
-   36.800000000000004
+   230,
+   238,
+   50,
+   68
   ],
-  "path": "M224.8 349.8 Q236 335.4 261.6 333.8 Q258.4 349.8 244 357.8 Q232.8 361 224.8 349.8 Z",
-  "details": "",
+  "path": "M263 230 C265 241 261 253 256 265 C251 279 243 284 238 278 C232 270 239 259 248 251 Q256 245 260 230 Z",
+  "details": "M243 272 Q244 264 252 255",
   "fact": [
    "I store bile made by the liver and release it to help digest fats.",
    "Ich speichere Galle aus der Leber und gebe sie für die Fettverdauung ab."
@@ -204,13 +208,13 @@ const abdomenOrgans=[
    38
   ],
   "box": [
-   255.2,
-   293.8,
-   177.60000000000002,
-   92.80000000000001
+   250,
+   224,
+   184,
+   96
   ],
-  "path": "M263.2 359.4 Q258.4 343.4 272.8 337 Q285.6 330.6 303.2 337 Q338.4 340.2 380 314.6 L426.4 300.2 Q416.8 316.2 381.6 332.2 L319.2 356.2 Q298.4 364.2 290.4 373.8 Q269.6 386.6 263.2 359.4 Z",
-  "details": "",
+  "path": "M269 270 C277 255 290 255 303 259 C328 261 355 248 377 241 Q400 231 426 235 Q414 247 394 253 C362 264 337 277 311 278 Q295 280 293 296 C289 307 275 312 266 300 Q258 289 269 270 Z",
+  "details": "M275 293 Q280 271 304 269 Q349 264 402 244",
   "fact": [
    "I make digestive enzymes and hormones, including insulin. I sit behind the stomach.",
    "Ich bilde Verdauungsenzyme und Hormone, darunter Insulin. Ich liege hinter dem Magen."
@@ -240,13 +244,13 @@ const abdomenOrgans=[
    51
   ],
   "box": [
-   412,
-   244.20000000000002,
-   48,
-   99.2
+   407,
+   182,
+   56,
+   90
   ],
-  "path": "M418.4 249 C448.8 255.4 456.8 295.4 453.6 337 Q442.4 332.2 429.6 335.4 C440.8 301.8 436 276.2 418.4 249 Z",
-  "details": "",
+  "path": "M424 194 C435 186 444 192 449 208 C456 233 444 255 430 264 C415 258 414 242 419 221 C421 211 421 201 424 194 Z",
+  "details": "M437 203 Q444 226 432 249",
   "fact": [
    "I help defend against germs and filter old blood cells. I am not a digestive organ.",
    "Ich helfe bei der Abwehr von Keimen und filtere alte Blutzellen. Ich bin kein Verdauungsorgan."
@@ -257,8 +261,13 @@ const abdomenOrgans=[
   ]
  }
 ];
+// Board translations only. Tray artwork stays in each organ's original coordinate system.
+const boardOffsets={liver:[8,23],stomach:[2,35],small:[2,35],large:[2,35],gall:[-5,33],pancreas:[2,35],spleen:[2,19]};
+function onOrganBoard(o,art){
+ const [x,y]=boardOffsets[o.id];
+ return `<g transform="translate(${x} ${y})">${art}</g>`;
+}
 function organShape(o,extra=''){
- if(o.id!=='pancreas')return `<image href="assets/abdomen-tiesworks-unlabelled.webp" x="-20" y="65" width="640" height="597.6" preserveAspectRatio="none" style="clip-path:path('${o.path}')"/>`;
  const base=o.stroke?`<path d="${o.path}" fill="none" stroke="${o.color}" stroke-width="${o.width||23}" stroke-linecap="round" stroke-linejoin="round" ${extra}/>`:`<path d="${o.path}" fill="${o.color}" stroke="${o.edge||o.color}" stroke-width="2" stroke-linejoin="round" ${extra}/>`;
  const shine=o.details?`<path d="${o.details}" fill="none" stroke="${o.highlight||'#fff'}" stroke-width="${o.detailWidth||3}" stroke-linecap="round" stroke-linejoin="round" opacity=".53" ${extra}/>`:'';
  return `<g>${base}${shine}</g>`;
@@ -273,7 +282,7 @@ function mountOrganActivities(){if(location.hash!=='#station/laparoscopy')return
  if(!panel.querySelector('#organ-game'))panel.insertAdjacentHTML('beforeend',organGameHTML());const root=panel.querySelector('#organ-game'),board=root.querySelector('#organ-board'),state=organActivityState;
  const setMessage=(kind,i)=>{state.message={kind,i};};
  const draw=()=>{root.querySelector('#organ-score').textContent=`★ ${state.placed.size} / 7`;root.querySelector('#organ-tray').innerHTML=abdomenOrgans.map((o,i)=>`<button type="button" class="organ-piece ${state.placed.has(i)?'is-placed':''}" data-piece="${i}" aria-pressed="${state.selected===i}" aria-disabled="${state.placed.has(i)}" style="--organ-color:${o.color}">${organIcon(o)}<span><b>${i+1}. ${organWords(o.en,o.de)}</b><small>${state.placed.has(i)?organWords('Placed ✓','Platziert ✓'):organWords('Drag or select','Ziehen oder auswählen')}</small></span></button>`).join('');
- board.querySelector('#organ-placed').innerHTML=[6,5,2,3,1,4,0].filter(i=>state.placed.has(i)).map(i=>organShape(abdomenOrgans[i])).join('');board.querySelector('#organ-slots').innerHTML=state.hints?abdomenOrgans.filter((_,i)=>!state.placed.has(i)).map(organHintShape).join(''):'';
+ board.querySelector('#organ-placed').innerHTML=[6,5,2,3,1,4,0].filter(i=>state.placed.has(i)).map(i=>onOrganBoard(abdomenOrgans[i],organShape(abdomenOrgans[i]))).join('');board.querySelector('#organ-slots').innerHTML=state.hints?abdomenOrgans.filter((_,i)=>!state.placed.has(i)).map(o=>onOrganBoard(o,organHintShape(o))).join(''):'';
  const selected=state.selected===null?null:abdomenOrgans[state.selected];board.querySelector('#organ-crosshair').innerHTML=selected?`<circle cx="${state.cursor[0]}" cy="${state.cursor[1]}" r="22" fill="none" stroke="${selected.color}" stroke-width="3"/><path d="M${state.cursor[0]-30} ${state.cursor[1]}h60M${state.cursor[0]} ${state.cursor[1]-30}v60" stroke="${selected.color}" stroke-width="2"/>`:'';
  root.querySelector('#organ-hint').textContent=state.hints?organWords('Hide outlines','Umrisse ausblenden'):organWords('Show a hint','Hinweis zeigen');root.querySelector('#organ-hint').setAttribute('aria-pressed',String(state.hints));let message=organWords('Choose an organ to begin.','Wähle ein Organ zum Starten.');
  if(state.placed.size===7)message=organWords('Wonderful! All seven organs are home. You are an anatomy explorer!','Wunderbar! Alle sieben Organe sind an ihrem Platz. Du bist ein Anatomie-Profi!');else if(state.message){const {kind,i}=state.message,o=abdomenOrgans[i];message=kind==='right'?`${organWords('Correct!','Richtig!')} ${organWords(o.en,o.de)}: ${organWords(...o.fact)}`:kind==='miss'?`${organWords('Almost! Try again. Hint:','Fast! Versuche es noch einmal. Tipp:')} ${organWords(...o.hint)}`:`${organWords(o.en,o.de)} — ${organWords(...o.hint)}`;}root.querySelector('#organ-feedback').textContent=message;root.classList.toggle('organ-complete',state.placed.size===7);
@@ -284,6 +293,8 @@ function mountOrganActivities(){if(location.hash!=='#station/laparoscopy')return
  const outlines=new Map(abdomenOrgans.map(o=>[o,new Path2D(o.path)]));
  const dropMatches=(o,x,y)=>{
   const path=outlines.get(o);
+  x-=boardOffsets[o.id][0];
+  y-=boardOffsets[o.id][1];
   hitContext.lineJoin='round';
   hitContext.lineCap='round';
   hitContext.lineWidth=(o.stroke?o.width:0)+12;
@@ -291,6 +302,6 @@ function mountOrganActivities(){if(location.hash!=='#station/laparoscopy')return
  };
  const place=(x,y)=>{if(state.selected===null)return;const i=state.selected,o=abdomenOrgans[i];if(dropMatches(o,x,y)){state.placed.add(i);state.selected=null;setMessage('right',i)}else setMessage('miss',i);draw()};
  function startDrag(e,b){if(e.button!==0||state.placed.has(+b.dataset.piece))return;const i=+b.dataset.piece,start=[e.clientX,e.clientY];let ghost=null,moved=false;const move=ev=>{if(!moved&&Math.hypot(ev.clientX-start[0],ev.clientY-start[1])<8)return;moved=true;ev.preventDefault();if(!ghost){state.selected=i;ghost=document.createElement('div');ghost.className='organ-drag-ghost';ghost.innerHTML=organIcon(abdomenOrgans[i]);document.body.append(ghost)}ghost.style.left=ev.clientX+'px';ghost.style.top=ev.clientY+'px'};const finish=ev=>{document.removeEventListener('pointermove',move);document.removeEventListener('pointerup',finish);document.removeEventListener('pointercancel',cancel);if(ghost)ghost.remove();if(moved){ev.preventDefault();b.onclick=null;const [x,y]=point(ev);place(x,y)}};const cancel=()=>{if(ghost)ghost.remove();document.removeEventListener('pointermove',move);document.removeEventListener('pointerup',finish);document.removeEventListener('pointercancel',cancel)};document.addEventListener('pointermove',move,{passive:false});document.addEventListener('pointerup',finish,{once:true});document.addEventListener('pointercancel',cancel,{once:true});}
- board.onclick=e=>{const [x,y]=point(e);state.cursor=[x,y];place(x,y)};board.onkeydown=e=>{const moves={ArrowLeft:[-15,0],ArrowRight:[15,0],ArrowUp:[0,-15],ArrowDown:[0,15]};if(moves[e.key]){e.preventDefault();state.cursor=[Math.max(110,Math.min(490,state.cursor[0]+moves[e.key][0])),Math.max(140,Math.min(590,state.cursor[1]+moves[e.key][1]))];draw()}else if(e.key==='Enter'||e.key===' '){e.preventDefault();place(...state.cursor)}else if(e.key==='Escape'){state.selected=null;draw()}};
+ board.onclick=e=>{const [x,y]=point(e);state.cursor=[x,y];place(x,y)};board.onkeydown=e=>{const moves={ArrowLeft:[-15,0],ArrowRight:[15,0],ArrowUp:[0,-15],ArrowDown:[0,15]};if(moves[e.key]){e.preventDefault();state.cursor=[Math.max(110,Math.min(490,state.cursor[0]+moves[e.key][0])),Math.max(140,Math.min(635,state.cursor[1]+moves[e.key][1]))];draw()}else if(e.key==='Enter'||e.key===' '){e.preventDefault();place(...state.cursor)}else if(e.key==='Escape'){state.selected=null;draw()}};
  root.querySelector('#organ-hint').onclick=()=>{state.hints=!state.hints;draw()};root.querySelector('#organ-reset').onclick=()=>{state.placed.clear();state.selected=null;state.hints=false;state.message=null;state.cursor=[300,350];draw()};draw();
 }
