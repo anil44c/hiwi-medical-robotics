@@ -164,21 +164,21 @@ const abdomenOrgans=[
    47
   ],
   "at": [
-   255,
-   270
+   248,
+   267
   ],
   "zone": [
-   32,
-   38
+   39,
+   45
   ],
   "box": [
-   230,
-   238,
-   50,
-   68
+   218,
+   224,
+   55,
+   77
   ],
-  "path": "M263 230 C265 241 261 253 256 265 C251 279 243 284 238 278 C232 270 239 259 248 251 Q256 245 260 230 Z",
-  "details": "M243 272 Q244 264 252 255",
+  "path": "M264 231 C266 243 263 258 257 272 C250 287 239 294 231 289 C224 283 225 270 236 257 C246 247 256 242 261 231 Z",
+  "details": "M236 279 Q241 266 251 255",
   "fact": [
    "I store bile made by the liver and release it to help digest fats.",
    "Ich speichere Galle aus der Leber und gebe sie für die Fettverdauung ab."
@@ -262,7 +262,7 @@ const abdomenOrgans=[
  }
 ];
 // Board translations only. Tray artwork stays in each organ's original coordinate system.
-const boardOffsets={liver:[8,23],stomach:[2,35],small:[2,35],large:[2,35],gall:[-5,33],pancreas:[2,35],spleen:[2,19]};
+const boardOffsets={liver:[8,23],stomach:[2,35],small:[2,35],large:[2,35],gall:[-3,44],pancreas:[2,35],spleen:[2,19]};
 function onOrganBoard(o,art){
  const [x,y]=boardOffsets[o.id];
  return `<g transform="translate(${x} ${y})">${art}</g>`;
@@ -282,23 +282,35 @@ function mountOrganActivities(){if(location.hash!=='#station/laparoscopy')return
  if(!panel.querySelector('#organ-game'))panel.insertAdjacentHTML('beforeend',organGameHTML());const root=panel.querySelector('#organ-game'),board=root.querySelector('#organ-board'),state=organActivityState;
  const setMessage=(kind,i)=>{state.message={kind,i};};
  const draw=()=>{root.querySelector('#organ-score').textContent=`★ ${state.placed.size} / 7`;root.querySelector('#organ-tray').innerHTML=abdomenOrgans.map((o,i)=>`<button type="button" class="organ-piece ${state.placed.has(i)?'is-placed':''}" data-piece="${i}" aria-pressed="${state.selected===i}" aria-disabled="${state.placed.has(i)}" style="--organ-color:${o.color}">${organIcon(o)}<span><b>${i+1}. ${organWords(o.en,o.de)}</b><small>${state.placed.has(i)?organWords('Placed ✓','Platziert ✓'):organWords('Drag or select','Ziehen oder auswählen')}</small></span></button>`).join('');
- board.querySelector('#organ-placed').innerHTML=[6,5,2,3,1,4,0].filter(i=>state.placed.has(i)).map(i=>onOrganBoard(abdomenOrgans[i],organShape(abdomenOrgans[i]))).join('');board.querySelector('#organ-slots').innerHTML=state.hints?abdomenOrgans.filter((_,i)=>!state.placed.has(i)).map(o=>onOrganBoard(o,organHintShape(o))).join(''):'';
+ board.querySelector('#organ-placed').innerHTML=[6,5,2,3,1,0,4].filter(i=>state.placed.has(i)).map(i=>onOrganBoard(abdomenOrgans[i],organShape(abdomenOrgans[i]))).join('');board.querySelector('#organ-slots').innerHTML=state.hints?abdomenOrgans.filter((_,i)=>!state.placed.has(i)).map(o=>onOrganBoard(o,organHintShape(o))).join(''):'';
  const selected=state.selected===null?null:abdomenOrgans[state.selected];board.querySelector('#organ-crosshair').innerHTML=selected?`<circle cx="${state.cursor[0]}" cy="${state.cursor[1]}" r="22" fill="none" stroke="${selected.color}" stroke-width="3"/><path d="M${state.cursor[0]-30} ${state.cursor[1]}h60M${state.cursor[0]} ${state.cursor[1]-30}v60" stroke="${selected.color}" stroke-width="2"/>`:'';
  root.querySelector('#organ-hint').textContent=state.hints?organWords('Hide outlines','Umrisse ausblenden'):organWords('Show a hint','Hinweis zeigen');root.querySelector('#organ-hint').setAttribute('aria-pressed',String(state.hints));let message=organWords('Choose an organ to begin.','Wähle ein Organ zum Starten.');
  if(state.placed.size===7)message=organWords('Wonderful! All seven organs are home. You are an anatomy explorer!','Wunderbar! Alle sieben Organe sind an ihrem Platz. Du bist ein Anatomie-Profi!');else if(state.message){const {kind,i}=state.message,o=abdomenOrgans[i];message=kind==='right'?`${organWords('Correct!','Richtig!')} ${organWords(o.en,o.de)}: ${organWords(...o.fact)}`:kind==='miss'?`${organWords('Almost! Try again. Hint:','Fast! Versuche es noch einmal. Tipp:')} ${organWords(...o.hint)}`:`${organWords(o.en,o.de)} — ${organWords(...o.hint)}`;}root.querySelector('#organ-feedback').textContent=message;root.classList.toggle('organ-complete',state.placed.size===7);
  root.querySelectorAll('[data-piece]').forEach(b=>{b.onclick=()=>{const i=+b.dataset.piece;if(state.placed.has(i))return;state.selected=i;setMessage('select',i);draw();root.querySelector(`[data-piece="${i}"]`).focus({preventScroll:true})};b.onpointerdown=e=>startDrag(e,b)});
  };
- const point=e=>{const r=board.getBoundingClientRect();return [(e.clientX-r.left)*600/r.width,(e.clientY-r.top)*680/r.height]};
+ const point=e=>{
+  const matrix=board.getScreenCTM();
+  if(matrix){const p=board.createSVGPoint();p.x=e.clientX;p.y=e.clientY;const local=p.matrixTransform(matrix.inverse());return [local.x,local.y]}
+  const r=board.getBoundingClientRect();return [(e.clientX-r.left)*600/r.width,(e.clientY-r.top)*680/r.height]
+ };
  const hitContext=document.createElement('canvas').getContext('2d');
  const outlines=new Map(abdomenOrgans.map(o=>[o,new Path2D(o.path)]));
  const dropMatches=(o,x,y)=>{
   const path=outlines.get(o);
-  x-=boardOffsets[o.id][0];
-  y-=boardOffsets[o.id][1];
+  const [offsetX,offsetY]=boardOffsets[o.id];
+  const localX=x-offsetX,localY=y-offsetY;
+  const [cx,cy]=o.at;
+  const [rx,ry]=o.zone;
+  // Accept an approximate anatomical region, not only the exact outline.
+  const nearTarget=((localX-cx)/rx)**2+((localY-cy)/ry)**2<=1;
   hitContext.lineJoin='round';
   hitContext.lineCap='round';
-  hitContext.lineWidth=(o.stroke?o.width:0)+12;
-  return (!o.stroke && hitContext.isPointInPath(path,x,y)) || hitContext.isPointInStroke(path,x,y);
+  // Wide forgiving margins also work for the hollow colon and bowel loops.
+  hitContext.lineWidth=(o.stroke?(o.width||23):0)+56;
+  const nearOutline=(!o.stroke&&hitContext.isPointInPath(path,localX,localY))||
+   hitContext.isPointInStroke(path,localX,localY);
+  // Keep the large intestine near its surrounding frame rather than the centre.
+  return nearOutline||(o.id!=='large'&&nearTarget);
  };
  const place=(x,y)=>{if(state.selected===null)return;const i=state.selected,o=abdomenOrgans[i];if(dropMatches(o,x,y)){state.placed.add(i);state.selected=null;setMessage('right',i)}else setMessage('miss',i);draw()};
  function startDrag(e,b){if(e.button!==0||state.placed.has(+b.dataset.piece))return;const i=+b.dataset.piece,start=[e.clientX,e.clientY];let ghost=null,moved=false;const move=ev=>{if(!moved&&Math.hypot(ev.clientX-start[0],ev.clientY-start[1])<8)return;moved=true;ev.preventDefault();if(!ghost){state.selected=i;ghost=document.createElement('div');ghost.className='organ-drag-ghost';ghost.innerHTML=organIcon(abdomenOrgans[i]);document.body.append(ghost)}ghost.style.left=ev.clientX+'px';ghost.style.top=ev.clientY+'px'};const finish=ev=>{document.removeEventListener('pointermove',move);document.removeEventListener('pointerup',finish);document.removeEventListener('pointercancel',cancel);if(ghost)ghost.remove();if(moved){ev.preventDefault();b.onclick=null;const [x,y]=point(ev);place(x,y)}};const cancel=()=>{if(ghost)ghost.remove();document.removeEventListener('pointermove',move);document.removeEventListener('pointerup',finish);document.removeEventListener('pointercancel',cancel)};document.addEventListener('pointermove',move,{passive:false});document.addEventListener('pointerup',finish,{once:true});document.addEventListener('pointercancel',cancel,{once:true});}
