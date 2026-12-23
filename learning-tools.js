@@ -336,13 +336,155 @@ window.Study = (() => {
       T('No open licence is documented here for other images, videos or animations.','Für weitere Bilder, Videos und Animationen ist hier keine offene Lizenz dokumentiert.')+'</small></div></div>';
     return box;
   }
+  // The station lives in the URL hash. In-page jumps must leave that route intact.
+  let removeNavigation;
+  function stationNavigation(panel){
+    const find=selector=>panel.querySelector(selector);
+    const back=find('.back');
+    if(!back)return;
+    const bar=make('div','station-jump');
+    bar.setAttribute('role','navigation');
+    const title=T('Sections','Abschnitte');
+    bar.setAttribute('aria-label',T('Station sections','Abschnitte der Station'));
+    const toggle=make('button','jump-toggle');
+    toggle.innerHTML='<span><small>'+title+'</small><strong></strong></span>'+icon('next');
+    toggle.setAttribute('aria-controls','jump-links');
+    toggle.setAttribute('aria-expanded','false');
+    const list=make('div','jump-links');
+    list.id='jump-links';
+    const progress=make('div','jump-progress');
+    progress.setAttribute('aria-hidden','true');
+    const up=make('button','jump-top');
+    up.title=T('Back to top','Nach oben');
+    up.setAttribute('aria-label',up.title);
+    up.innerHTML='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h14M12 20V9m-6 6 6-6 6 6"/></svg>';
+    back.before(bar);
+    bar.append(back,toggle,list,up,progress);
+
+    const items=[
+      ['.detail-title','Overview','Überblick'],
+      ['.robot-lab','Robot parts','Roboterteile'],
+      ['.organ-explorer','Anatomy','Anatomie'],
+      ['.vascular-learning','Blood vessels','Blutgefäße'],
+      ['.biopsy-feature','Tissue','Gewebe'],
+      ['.why-experiment','Challenge','Aufgabe'],
+      ['.surgical-collection','Body map','Körperkarte'],
+      ['.story-video','Video','Video'],
+      ['circulation-game','Organ game','Organspiel'],
+      ['board-guide','Animation','Animation'],
+      ['#lap-root','Training','Training'],
+      ['#organ-game','Organ game','Organspiel'],
+      ['.detail-layout > div:first-child','Setup','Aufbau'],
+      ['.detail-layout > .robot-quiz','Quiz','Quiz'],
+      ['.study-sources','Sources','Quellen']
+    ].filter(([selector])=>find(selector)).map(([selector,en,de])=>{
+      const name=T(en,de);
+      const link=make('button','jump-link',name);
+      link.onclick=()=>jump(find(selector));
+      list.append(link);
+      return {selector,name,link};
+    });
+    const ctrl=new AbortController();
+    const listen=(el,event,handler)=>el.addEventListener(event,handler,{signal:ctrl.signal,passive:event==='scroll'});
+    const reduced=matchMedia('(prefers-reduced-motion: reduce)');
+    const stacked=matchMedia('(max-width:620px)');
+    const compact=matchMedia('(max-width:1040px)');
+    const label=toggle.querySelector('strong');
+    let active,frame,sections=[];
+    function fitMenu(){
+      // Keep the entire list reachable even before the sticky bar reaches the top.
+      const room=innerHeight-bar.getBoundingClientRect().bottom-18;
+      list.style.maxHeight=Math.max(50,room)+'px';
+    }
+    function menu(show){
+      if(show){
+        // On short landscape screens, let the station bar use the top of the viewport.
+        const rect=bar.getBoundingClientRect();
+        if(innerHeight-rect.bottom<230 && rect.top>9)
+          window.scrollBy({top:rect.top-8,behavior:'instant'});
+        fitMenu();
+      }
+      toggle.setAttribute('aria-expanded',String(show));
+      bar.classList.toggle('jump-open',show);
+      if(show)list.scrollTop=Math.max(0,active.link.offsetTop-48);
+    }
+    function jump(target){
+      menu(false);
+      if(!target)return;
+      if(target.matches('details'))target.open=true;
+      const focus=target===panel?back:target.matches('details')?target.querySelector('summary'):target.querySelector('h1,h2,h3')||target;
+      if(!focus.hasAttribute('tabindex')&&focus.tagName!=='SUMMARY')focus.tabIndex=-1;
+      focus.focus({preventScroll:true});
+      const top=target===panel?0:scrollY+target.getBoundingClientRect().top-bar.offsetHeight-20;
+      window.scrollTo({top:Math.max(0,top),behavior:reduced.matches?'instant':'smooth'});
+    }
+    up.onclick=()=>jump(panel);
+    toggle.onclick=()=>menu(!bar.classList.contains('jump-open'));
+    listen(document,'pointerdown',e=>{if(!bar.contains(e.target))menu(false)});
+    listen(document,'focusin',e=>{if(!bar.contains(e.target))menu(false)});
+    listen(bar,'keydown',e=>{
+      if(e.key==='Escape'&&bar.classList.contains('jump-open')){
+        menu(false);toggle.focus({preventScroll:true});
+      }
+    });
+    function update(){
+      frame=0;
+      if(bar.classList.contains('jump-open'))fitMenu();
+      const end=Math.max(1,document.documentElement.scrollHeight-innerHeight);
+      const edge=bar.offsetHeight+Math.min(110,innerHeight*.15);
+      const pinned=bar.getBoundingClientRect().top<=9;
+      let current=sections[0];
+      // The quiz replaces its own DOM node after every answer.
+      for(const item of sections){
+        const el=find(item.selector);
+        if(el&&el.getBoundingClientRect().top<=edge)current=item;
+      }
+      const last=sections[sections.length-1];
+      if(scrollY>=end-2 || find(last.selector).getBoundingClientRect().top<innerHeight*.62)current=last;
+      if(current!==active){
+        active?.link.removeAttribute('aria-current');
+        active=current;
+        active.link.setAttribute('aria-current','location');
+        label.textContent=current.link.textContent;
+      }
+      bar.classList.toggle('jump-pinned',pinned);
+      progress.style.transform='scaleX('+Math.min(1,Math.max(0,scrollY/end))+')';
+    }
+    function queue(){if(!frame)frame=requestAnimationFrame(update)}
+    function layout(){
+      menu(false);
+      const setup=items.find(i=>i.selector.includes('first-child'));
+      const beside=setup&&find(setup.selector).offsetHeight>0&&!stacked.matches;
+      if(setup)setup.link.hidden=beside||!find(setup.selector).offsetHeight;
+      const quiz=items.find(i=>i.selector.includes('robot-quiz'));
+      if(quiz)quiz.link.textContent=beside?T('Setup & quiz','Aufbau & Quiz'):quiz.name;
+      sections=items.filter(i=>!i.link.hidden);
+      sections.forEach((item,i)=>item.link.dataset.number=String(i+1).padStart(2,'0'));
+      active?.link.removeAttribute('aria-current');
+      active=null;
+      update();
+    }
+    listen(window,'scroll',queue);
+    listen(window,'resize',queue);
+    listen(stacked,'change',layout);
+    listen(compact,'change',layout);
+    const observer=new ResizeObserver(queue);
+    observer.observe(panel);
+    layout();
+    removeNavigation=()=>{
+      ctrl.abort();observer.disconnect();cancelAnimationFrame(frame);
+      removeNavigation=null;
+    };
+  }
   function mount(panel,id){
     const video=panel.querySelector('.story-video video');
     if(video&&chapters[id])addChapters(video,id);
     panel.append(sources(id));
     magnifiers(panel);
+    stationNavigation(panel);
   }
   function clear(panel){
+    removeNavigation?.();
     viewer?.close();
     panel.querySelectorAll('.study-motion').forEach(node=>node.motion?.stop());
   }
