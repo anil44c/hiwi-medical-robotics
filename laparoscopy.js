@@ -55,7 +55,7 @@ return `<div class="lap-split lap-ring-layout">
       <text x="198" y="390" font-size="14" font-weight="600" fill="#526e64" text-anchor="middle">${L('Starting peg','Startstift')}</text>
       <text x="435" y="390" font-size="14" font-weight="600" fill="#526e64" text-anchor="middle">${L('Target peg','Zielstift')}</text>
     </svg>
-    <div class="ring-demo-controls"><div class="ring-demo-phase"><span>${L('Now showing','Jetzt zu sehen')}</span><strong id="lap-motion-phase" aria-live="off">${L('Approach the ring','Zum Ring führen')}</strong></div><button id="motion-toggle" type="button" class="share">${L('Pause animation','Animation anhalten')}</button></div>
+    <div class="ring-demo-controls"><div class="ring-demo-phase"><span>${L('Now showing','Jetzt zu sehen')}</span><strong id="lap-motion-phase" aria-live="off">${L('Approach the ring','Zum Ring führen')}</strong></div></div>
   </div>
   <div class="ring-demo-copy">
     <span class="tag">${L('Watch the demonstration · Step 03','Schau dir die Demonstration an · Schritt 03')}</span>
@@ -73,8 +73,8 @@ return `<div class="lap-split lap-ring-layout">
 </div>`;
 }
 function startLapRingTransfer(root){
-  const svg=root.querySelector('.ring-demo-svg'),shaft=root.querySelector('#lap-grasper-shaft'),glint=root.querySelector('#lap-grasper-reflection'),tip=root.querySelector('#lap-grasper-tip'),left=root.querySelector('#lap-jaw-left'),right=root.querySelector('#lap-jaw-right'),ring=root.querySelector('#lap-moving-ring'),shadow=root.querySelector('#lap-moving-ring-shadow'),caption=root.querySelector('#lap-motion-phase'),toggle=root.querySelector('#motion-toggle');
-  if(!svg||!shaft||!glint||!tip||!left||!right||!ring||!shadow||!caption||!toggle)return ()=>{};
+  const svg=root.querySelector('.ring-demo-svg'),shaft=root.querySelector('#lap-grasper-shaft'),glint=root.querySelector('#lap-grasper-reflection'),tip=root.querySelector('#lap-grasper-tip'),left=root.querySelector('#lap-jaw-left'),right=root.querySelector('#lap-jaw-right'),ring=root.querySelector('#lap-moving-ring'),shadow=root.querySelector('#lap-moving-ring-shadow'),caption=root.querySelector('#lap-motion-phase');
+  if(!svg||!shaft||!glint||!tip||!left||!right||!ring||!shadow||!caption)return ()=>{};
   const frames=[
     {t:0,x:198,y:205,rx:198,ry:266,closed:0},
     {t:.12,x:198,y:247,rx:198,ry:266,closed:0},
@@ -94,11 +94,10 @@ function startLapRingTransfer(root){
     L('Lower the ring','Den Ring absenken'),
     L('Release the ring','Den Ring loslassen')
   ];
-  const reduceMotion=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  let paused=Boolean(reduceMotion),active=true,elapsed=0,last=performance.now(),frameId=null,phase=-1;
+  let phase=-1;
   const ease=t=>t*t*(3-2*t);
-  function draw(){
-    const p=(elapsed%9800)/9800;
+  function draw(seconds){
+    const p=seconds/9.8;
     let i=0;while(i<frames.length-2&&p>frames[i+1].t)i++;
     const a=frames[i],b=frames[i+1],fraction=ease(Math.max(0,Math.min(1,(p-a.t)/(b.t-a.t))));
     const interpolate=k=>a[k]+(b[k]-a[k])*fraction;
@@ -111,35 +110,18 @@ function startLapRingTransfer(root){
     left.setAttribute('d','M-2 -12 Q'+(-width-3).toFixed(1)+' 0 '+(-width).toFixed(1)+' 10');
     right.setAttribute('d','M2 -12 Q'+(width+3).toFixed(1)+' 0 '+width.toFixed(1)+' 10');
     ring.setAttribute('transform','translate('+rx.toFixed(1)+' '+ry.toFixed(1)+')');
-    let opacity=1;
-    if(p>.94)opacity=Math.max(0,(1-p)/.06);
-    else if(p<.06)opacity=Math.min(1,p/.06);
-    ring.setAttribute('opacity',opacity.toFixed(2));
+    // Keep the ring visible when the timeline is paused at either endpoint.
     shadow.setAttribute('cx',rx.toFixed(1));
     shadow.setAttribute('opacity',ry<248?'.08':'.13');
     const nextPhase=p<.18?0:p<.25?1:p<.40?2:p<.61?3:p<.73?4:5;
     if(nextPhase!==phase){phase=nextPhase;caption.textContent=labels[phase]}
   }
-  function animate(now){
-    if(!active||paused)return;
-    elapsed+=Math.min(100,Math.max(0,now-last));
-    last=now;
-    draw();
-    frameId=requestAnimationFrame(animate);
-  }
-  function updateButton(){
-    toggle.textContent=paused?L('Play animation','Animation abspielen'):L('Pause animation','Animation anhalten');
-    toggle.setAttribute('aria-pressed',String(!paused));
-  }
-  toggle.onclick=()=>{
-    paused=!paused;
-    if(frameId!==null){cancelAnimationFrame(frameId);frameId=null}
-    updateButton();
-    if(!paused){last=performance.now();frameId=requestAnimationFrame(animate)}
-  };
-  draw();updateButton();
-  if(!paused)frameId=requestAnimationFrame(animate);
-  return ()=>{active=false;if(frameId!==null)cancelAnimationFrame(frameId);toggle.onclick=null};
+  const clock=Study.motion(root.querySelector('.ring-demo-stage'),{
+    duration:9.8,repeat:true,draw,
+    starts:[0,.18,.25,.40,.61,.73].map(v=>v*9.8),
+    points:[.12,.21,.35,.56,.69,.78].map(v=>v*9.8)
+  });
+  return clock.stop;
 }
 let lapRingMotionStop=null;
 function lapHTML(){const titles=[L('Meet the setup','Lerne den Aufbau kennen'),L('Set up your phone','Richte dein Smartphone ein'),L('Transfer a ring','Einen Ring versetzen'),L('Take the challenge','Starte die Aufgabe'),L('Reflect & discover','Nachdenken & entdecken')];return `<section class="lap-guide"><div class="lap-heading"><div><div class="eyebrow">${L('Your hands-on adventure','Dein Mitmach-Abenteuer')}</div><h2>${L('Ready, steady, gently.','Bereit? Ganz vorsichtig.')}</h2></div><span class="lap-badge">${L('Illustrative model · Final setup coming later','Beispielmodell · Aufbau noch in Arbeit')}</span></div><p class="lap-intro">${L('Try the demo with a facilitator. These drawings and tasks are a first draft; follow the instructions for the actual equipment at your station.','Probiere die Demo mit einer Betreuungsperson aus. Zeichnungen und Aufgaben sind ein erster Entwurf; beachte die Hinweise zum tatsächlichen Aufbau an deiner Station.')}</p><div class="lap-tabs" aria-label="${L('Guide steps','Anleitungsschritte')}">${titles.map((v,i)=>`<button data-lap-step="${i}" aria-current="${i===lapState.step?'step':'false'}"><span>0${i+1}</span>${v}</button>`).join('')}</div><div id="lap-content"></div><div class="lap-navigation"><button id="lap-prev" class="btn light" ${lapState.step===0?'disabled':''}>← ${L('Back','Zurück')}</button><span>${lapState.step+1} / 5</span><button id="lap-next" class="btn">${lapState.step===4?L('Start again','Neu starten'):L('Next step','Nächster Schritt')} →</button></div></section>`}
@@ -150,7 +132,7 @@ if(lapState.step===3)return `<div class="lap-split"><div class="trainer-stage">$
 return `<div class="lap-split"><div><div class="eyebrow">${L('What did you notice?','Was hast du bemerkt?')}</div><h3>${L('Which view felt easier?','Welche Sicht war leichter?')}</h3><p>${L('If you tried both views, choose one. There is no wrong answer.','Falls du beide Ansichten ausprobiert hast, wähle eine. Es gibt keine falsche Antwort.')}</p><div class="lap-chips">${[L('Looking directly','Direkt hineinsehen'),L('Using the camera','Auf den Bildschirm schauen'),L('I only tried one','Nur eine ausprobiert')].map((s,i)=>`<button data-compare="${i}" aria-pressed="${lapState.compare===i}">${s}</button>`).join('')}</div><p class="lap-callout" ${lapState.compare===null?'hidden':''}>${L('A camera gives an inside view through a small opening. Using a screen changes how you judge depth and coordinate your hands. Practice helps!','Eine Kamera zeigt das Innere durch eine kleine Öffnung. Am Bildschirm schätzt du Tiefe anders ein und koordinierst deine Hände anders. Übung hilft!')}</p></div><div class="lap-quiz"><span class="tag">${L('One last discovery','Eine letzte Entdeckung')}</span><h3>${L('Why use a camera in laparoscopy?','Warum nutzt man bei der Laparoskopie eine Kamera?')}</h3>${[L('To see inside through a small opening','Um durch eine kleine Öffnung ins Innere zu sehen'),L('To make the instruments stronger','Um die Instrumente stärker zu machen'),L('So the robot can always work alone','Damit der Roboter immer allein arbeiten kann')].map((s,i)=>`<button data-answer="${i}" aria-pressed="${lapState.quiz===i}">${s}</button>`).join('')}<p id="quiz-feedback" role="status">${lapState.quiz===null?'':lapState.quiz===0?L('Exactly! The camera provides the inside view while instruments work through small openings.','Genau! Die Kamera zeigt das Innere, während die Instrumente durch kleine Öffnungen arbeiten.'):L('Not quite. Think about what you watched on the screen. Try another answer.','Noch nicht ganz. Denk daran, was du auf dem Bildschirm gesehen hast. Versuche eine andere Antwort.')}</p></div></div>`}
 function timeText(){const ms=lapState.elapsed+(lapState.started?Date.now()-lapState.started:0),sec=Math.floor(ms/1000);return String(Math.floor(sec/60)).padStart(2,'0')+':'+String(sec%60).padStart(2,'0')}
 function stopLapTimer(){if(lapState.started){lapState.elapsed+=Date.now()-lapState.started;lapState.started=null}}
-function mountLap(){if(lapRingMotionStop){lapRingMotionStop();lapRingMotionStop=null;}const panel=document.querySelector('#detail');if(!panel||location.hash!=='#station/laparoscopy')return;panel.classList.add('lap-detail');const old=panel.querySelector('.detail-layout');if(old)old.outerHTML='<div id="lap-root"></div>';const root=panel.querySelector('#lap-root');if(!root)return;root.innerHTML=lapHTML();document.querySelector('#lap-content').innerHTML=content();root.querySelectorAll('[data-lap-step]').forEach(b=>b.onclick=()=>{stopLapTimer();lapState.step=Number(b.dataset.lapStep);mountLap()});document.querySelector('#lap-prev').onclick=()=>{stopLapTimer();lapState.step=Math.max(0,lapState.step-1);mountLap()};document.querySelector('#lap-next').onclick=()=>{stopLapTimer();if(lapState.step===4){lapState.step=0;lapState.quiz=null;lapState.compare=null;lapState.hint=false;lapState.elapsed=0}else lapState.step++;mountLap()};if(lapState.step===0){const show=i=>{lapState.part=i;const p=lapParts()[i];document.querySelector('#lap-part').innerHTML=`<h3>${p[0]}</h3><p>${p[1]}</p>`;root.querySelectorAll('[data-lap-part]').forEach(b=>b.setAttribute('aria-pressed',String(Number(b.dataset.lapPart)===i)))};show(lapState.part);root.querySelectorAll('[data-lap-part]').forEach(b=>{b.onclick=()=>show(Number(b.dataset.lapPart));b.onfocus=b.onclick;b.onpointerenter=e=>{if(e.pointerType!=='touch')b.onclick()}})}if(lapState.step===2)lapRingMotionStop=startLapRingTransfer(root);root.querySelectorAll('[data-level]').forEach(b=>b.onclick=()=>{stopLapTimer();lapState.level=b.dataset.level;lapState.elapsed=0;lapState.hint=false;mountLap()});const hint=root.querySelector('#lap-hint');if(hint)hint.onclick=()=>{lapState.hint=!lapState.hint;mountLap()};const timer=root.querySelector('#timer-toggle');if(timer)timer.onclick=()=>{if(lapState.started)stopLapTimer();else lapState.started=Date.now();mountLap()};const reset=root.querySelector('#timer-reset');if(reset)reset.onclick=()=>{lapState.started=null;lapState.elapsed=0;mountLap()};root.querySelectorAll('[data-compare]').forEach(b=>b.onclick=()=>{lapState.compare=Number(b.dataset.compare);mountLap()});root.querySelectorAll('[data-answer]').forEach(b=>b.onclick=()=>{lapState.quiz=Number(b.dataset.answer);mountLap()})}
+function mountLap(){if(lapRingMotionStop){lapRingMotionStop();lapRingMotionStop=null;}const panel=document.querySelector('#detail');if(!panel||location.hash!=='#station/laparoscopy')return;panel.classList.add('lap-detail');const old=panel.querySelector('.detail-layout');if(old)old.outerHTML='<div id="lap-root"></div>';const root=panel.querySelector('#lap-root');if(!root)return;root.innerHTML=lapHTML();document.querySelector('#lap-content').innerHTML=content();Study.magnifiers(root);root.querySelectorAll('[data-lap-step]').forEach(b=>b.onclick=()=>{stopLapTimer();lapState.step=Number(b.dataset.lapStep);mountLap()});document.querySelector('#lap-prev').onclick=()=>{stopLapTimer();lapState.step=Math.max(0,lapState.step-1);mountLap()};document.querySelector('#lap-next').onclick=()=>{stopLapTimer();if(lapState.step===4){lapState.step=0;lapState.quiz=null;lapState.compare=null;lapState.hint=false;lapState.elapsed=0}else lapState.step++;mountLap()};if(lapState.step===0){const show=i=>{lapState.part=i;const p=lapParts()[i];document.querySelector('#lap-part').innerHTML=`<h3>${p[0]}</h3><p>${p[1]}</p>`;root.querySelectorAll('[data-lap-part]').forEach(b=>b.setAttribute('aria-pressed',String(Number(b.dataset.lapPart)===i)))};show(lapState.part);root.querySelectorAll('[data-lap-part]').forEach(b=>{b.onclick=()=>show(Number(b.dataset.lapPart));b.onfocus=b.onclick;b.onpointerenter=e=>{if(e.pointerType!=='touch')b.onclick()}})}if(lapState.step===2)lapRingMotionStop=startLapRingTransfer(root);root.querySelectorAll('[data-level]').forEach(b=>b.onclick=()=>{stopLapTimer();lapState.level=b.dataset.level;lapState.elapsed=0;lapState.hint=false;mountLap()});const hint=root.querySelector('#lap-hint');if(hint)hint.onclick=()=>{lapState.hint=!lapState.hint;mountLap()};const timer=root.querySelector('#timer-toggle');if(timer)timer.onclick=()=>{if(lapState.started)stopLapTimer();else lapState.started=Date.now();mountLap()};const reset=root.querySelector('#timer-reset');if(reset)reset.onclick=()=>{lapState.started=null;lapState.elapsed=0;mountLap()};root.querySelectorAll('[data-compare]').forEach(b=>b.onclick=()=>{lapState.compare=Number(b.dataset.compare);mountLap()});root.querySelectorAll('[data-answer]').forEach(b=>b.onclick=()=>{lapState.quiz=Number(b.dataset.answer);mountLap()})}
 setInterval(()=>{const out=document.querySelector('#lap-time');if(out)out.textContent=timeText()},500);
 window.addEventListener('hashchange',()=>{if(location.hash!=='#station/laparoscopy')stopLapTimer()});
 mountLap();
