@@ -138,6 +138,12 @@ window.OrganView=(()=>{
  ]){
    palette[id]=col;parts.set(id,[id,...labels]);
  }
+ const gut=t=>t==='small'||t==='large'||t==='both';
+ // The intestinal surfaces share a single origin and isotropic scale in atlas space.
+ Object.assign(palette,{43:'#d16c50',44:'#ee9384',45:'#da6d74',47:'#c66b42',48:'#e58c54',49:'#efa264',50:'#da8051',51:'#bf6045',77:'#a95742',79:'#e49d38',80:'#9d4942'});
+ parts.set(51,[51,'Sigmoid colon','Sigma','This S-shaped section leads from the descending colon to the rectum.','Dieser S-förmige Abschnitt verbindet den absteigenden Dickdarm mit dem Mastdarm.']);
+ parts.set(79,[79,'Ileocecal valve','Ileozäkalklappe','Here the ileum opens into the caecum. The valve helps prevent backflow into the small intestine.','Hier mündet der Krummdarm in den Blinddarm. Die Klappe hemmt den Rückfluss in den Dünndarm.']);
+ parts.set(80,[80,'Rectum','Mastdarm','The rectum stores stool before it passes into the anal canal.','Der Mastdarm speichert den Stuhl vor der Weitergabe in den Analkanal.']);
  const layers={
    heart:[[15,20,21,22,63,69],[16,17,18,19,20,21,22,69]],
    lungs:[[23,24,25,26],[25,26]],
@@ -146,15 +152,25 @@ window.OrganView=(()=>{
    eye:[[57,58,61,62,59],[58,59,60,61]]
  };
  const rgb=palette.map(x=>[1,3,5].map(i=>parseInt(x.slice(i,i+2),16)));
- const views={brain:[-1.18,.03],pancreas:[-.18,-.34],heart:[-.2,.04],eye:[-.57,.04],liver:[-.15,-.17],spleen:[.27,-.28],kidney:[-.48,.02],gallbladder:[.55,0],artery:[-.6,.07]};
+ const views={small:[.31,.045],large:[-.2,.0],both:[.055,-.035],brain:[-1.18,.03],pancreas:[-.18,-.34],heart:[-.2,.04],eye:[-.57,.04],liver:[-.15,-.17],spleen:[.27,-.28],kidney:[-.48,.02],gallbladder:[.55,0],artery:[-.6,.07]};
  const assets=new Map();
  async function atlas(type){
    if(assets.has(type))return assets.get(type);
-   const res=await fetch('atlas/'+type+'.bin');
+   if(type==='both'){
+     const [a,b]=await Promise.all([atlas('small'),atlas('large')]);
+     const faces=new Uint32Array(a.faces.length+b.faces.length);
+     faces.set(a.faces);
+     for(let i=0;i<b.faces.length;i++)faces[a.faces.length+i]=b.faces[i]+a.points.length;
+     const preview=new Uint32Array(a.preview.length+b.preview.length);
+     preview.set(a.preview);
+     for(let i=0;i<b.preview.length;i++)preview[a.preview.length+i]=b.preview[i]+a.points.length;
+     return {type,points:a.points.concat(b.points),faces,preview,ids:a.ids.concat(b.ids)};
+   }
+   const res=await fetch('atlas/'+type+(gut(type)?'-v2.bin':'.bin'));
    if(!res.ok)throw Error('Atlas '+res.status);
    const data=await res.arrayBuffer(),dv=new DataView(data);
    if(dv.getUint32(0)!==0x414e3031)throw Error('Atlas data');
-   const points=[],faces=[],ids=new Set();
+   const points=[],faces=[],ids=new Set(),preview=[];
    let offset=4;
    while(offset<data.byteLength){
      const id=dv.getUint16(offset,true),n=dv.getUint16(offset+2,true),m=dv.getUint32(offset+4,true);
@@ -162,6 +178,12 @@ window.OrganView=(()=>{
      const start=points.length,xyz=new Int16Array(data,offset,n*3);offset+=n*6;
      for(let i=0;i<xyz.length;i+=3)points.push([xyz[i]/300,xyz[i+1]/300,xyz[i+2]/300,id,1,0,0,0]);
      const tri=new Uint16Array(data,offset,m*3);offset+=m*6;
+     if(gut(type)){
+       // Each intestinal patch stores four equal blocks from midpoint subdivision.
+       // Reconnect the three parent corners for the low-cost drag preview.
+       const step=tri.length/4;
+       for(let i=0;i<step;i+=3)preview.push(start+tri[i],start+tri[i+step],start+tri[i+2*step]);
+     }
      for(let i=0;i<tri.length;i+=3){
        const a=start+tri[i],b=start+tri[i+1],c=start+tri[i+2];faces.push(a,b,c);
        const p=points[a],q=points[b],r=points[c];
@@ -173,9 +195,14 @@ window.OrganView=(()=>{
      for(let i=start;i<points.length;i++){
        const p=points[i],len=hypot(p[5],p[6],p[7])||1;
        p[5]/=len;p[6]/=len;p[7]/=len;
+       if(gut(type)){
+         const [x,y,z]=p;
+         p[4]=1+.018*sin(.26*x+.14*y+sin(z))+.012*cos(.61*z+.47*y)+.007*sin(x*2.7+z*2.1+y);
+       }
      }
    }
    const model={points,faces:new Uint32Array(faces),ids:[...ids].sort((a,b)=>a-b),type};
+   if(preview.length)model.preview=new Uint32Array(preview);
    if(assets.size>=3)assets.delete(assets.keys().next().value);
    assets.set(type,model);return model
  }
@@ -447,6 +474,7 @@ window.OrganView=(()=>{
    const ctx=canvas.getContext('2d'),image=ctx.createImageData(w,h);
    const pixels=image.data,depth=new Float32Array(w*h).fill(-1e5),pick=new Uint8Array(w*h).fill(255);
    const cy=cos(yaw),sy=sin(yaw),cp=cos(pitch),sp=sin(pitch);
+   const bowel=gut(model.type);
    const proj=model.buf??=new Float32Array(model.points.length*6);
    let left=Infinity,top=Infinity,right=-Infinity,bottom=-Infinity;
    for(let i=0;i<model.points.length;i++){
@@ -457,12 +485,24 @@ window.OrganView=(()=>{
      proj[k]=x;proj[k+1]=y;proj[k+2]=z*cp+p[1]*sp;
      proj[k+3]=p[3];proj[k+4]=p[4]*(.53+.54*light+.085*max(0,(a+.34*c)*flip));
      proj[k+5]=37*shine**28+24*max(0,1-Math.abs(d))**3;
+     if(bowel){
+       proj[k+4]=p[4]*(.60+.445*light+.09*max(0,(a+.34*c)*flip));
+       proj[k+5]=18*shine**10+47*shine**62+30*max(0,1-Math.abs(d))**3;
+     }
      left=min(left,x);top=min(top,y);right=max(right,x);bottom=max(bottom,y);
    }
    const scale=zoom*min(w*.86/(right-left),h*.88/(bottom-top));
    const cx=w*(.5+panX)-(left+right)*scale/2,cy0=h*(.5+panY)-(top+bottom)*scale/2;
    for(let k=0;k<proj.length;k+=6){proj[k]=proj[k]*scale+cx;proj[k+1]=proj[k+1]*scale+cy0}
-   const faces=model.faces;
+   if(model.type==='both'){
+     for(const pin of model.pins){
+       const [x,y,z]=pin.xyz;
+       const px=((x*cy+z*sy)*scale+cx)/w,py=((y*cp-(z*cy-x*sy)*sp)*scale+cy0)/h;
+       pin.el.hidden=(selected!=null&&pin.id!==selected)||px<.046||px>.954||py<.054||py>.946;
+       pin.el.style.left=px*100+'%';pin.el.style.top=py*100+'%';
+     }
+   }
+   const faces=quick&&model.preview?model.preview:model.faces;
    const visible=layers[model.type]?.[inside?1:0];
    for(let i=0;i<faces.length;i+=3){
      const a=faces[i]*6,b=faces[i+1]*6,c=faces[i+2]*6;
@@ -494,7 +534,14 @@ window.OrganView=(()=>{
          const a=depth[k+steps[j]]-depth[k],b=depth[k-steps[j]]-depth[k];
          if(a>-30&&b>-30&&a<55&&b<55)oc+=min(1,max(0,(a+b)*.17));
        }
-       const light=model.type==='eye'&&!inside&&pick[k]===57?1:1-.056*oc;
+       let contact=0;
+       if(bowel){
+         for(let j=0;j<steps.length;j++){
+           const dz=depth[k-steps[j]]-depth[k];
+           if(dz>3&&dz<96)contact+=min(1,(dz-3)*.10);
+         }
+       }
+       const light=model.type==='eye'&&!inside&&pick[k]===57?1:1-.056*oc-.031*contact;
        for(let j=k*4;j<k*4+3;j++)pixels[j]*=light;
      }
    }
@@ -534,21 +581,42 @@ window.OrganView=(()=>{
    }
    const resize=new ResizeObserver(()=>paint());resize.observe(canvas);
    box.closest('dialog')?.addEventListener('close',()=>{resize.disconnect();clearTimeout(timer);cancelAnimationFrame(frame);token++},{once:true});
+   const pair=document.createElement('button');
+   pair.className='xp-pair';pair.textContent=T('Together','Zusammen');
+   let together=false;
+   pair.onclick=()=>{cut=false;setup('both')};
+   const field=document.createElement('div');field.className='xp-bowel-field';
+   const trail=document.createElement('div');trail.className='xp-trail';
+   $('.xp-tabs').after(trail);
+   const pins=[
+     [43,[-5.4,-72.1,18.2],T('From stomach','Vom Magen')],
+     [79,[-25.5,5.5,15.1],T('Junction','Übergang')],
+     [80,[-5.5,79,-37],T('Rectum','Mastdarm')]
+   ].map(([id,xyz,label],i)=>{
+     const el=document.createElement('button'),btn=document.createElement('button');
+     el.textContent=i+1;el.className='xp-gut-pin';el.title=label;el.setAttribute('aria-label',(i+1)+' · '+label);
+     btn.textContent=label;btn.dataset.step=i+1;el.hidden=true;
+     el.onclick=btn.onclick=()=>describe(selected===id?null:id);
+     field.append(el);trail.append(btn);return {id,xyz,el,btn}
+   });
    const peel=document.createElement('button');peel.className='xp-peel';
    peel.onclick=()=>{inside=!inside;setup(true)};
-   $('[data-view="full"]').after(peel);
+   $('[data-view="full"]').after(peel,pair);
    const info=document.createElement('details');info.className='xp-credits';box.append(info);
    function credits(){
      info.replaceChildren();
      const head=document.createElement('summary');head.textContent=T('Model source & licence','Modellquelle und Lizenz');info.append(head);
      const ref=(label,url)=>{const a=document.createElement('a');a.textContent=label;a.target='_blank';a.rel='noopener noreferrer';a.href=url;info.append(a)};
      if(sources[type]){
-       const [name,v,year,doi]=sources[type];
+       for(const refType of (together?['small','large']:[type])){
+       const [name,v,year,doi]=sources[refType];
        info.append('Kristen Browne & Heidi Schlehlein ('+year+'). ');
        ref('3D Reference Organ for '+name+(type==='kidney'?'':', Male')+' v'+v,'https://doi.org/10.48539/HBM'+doi);
        info.append('. HuBMAP Human Reference Atlas. ');
        if(type==='brain')ref('Allen Human Reference Atlas · mirrored hemispheres','https://doi.org/10.1002/cne.24080');
-       else info.append(type==='large'?'Arie Kaufman, Stony Brook University · NLM Visible Human Male. ':'National Library of Medicine · Visible Human Male. ');
+       else info.append(refType==='large'?'Arie Kaufman, Stony Brook University · NLM Visible Human Male. ':'National Library of Medicine · Visible Human Male. ');
+      }
+       if(gut(type))info.append(T('Shared atlas coordinates, refined outer surfaces and illustrative colon folds. ','Gemeinsame Atlaskoordinaten, geglättete Außenflächen und schematisch betonte Dickdarmfalten. '));
      }else{
        ref('BodyParts3D','https://dbarchive.biosciencedbc.jp/en/bodyparts3d/lic.html');
        info.append(', © The Database Center for Life Science licensed under CC Attribution 4.0 International. ');
@@ -561,8 +629,9 @@ window.OrganView=(()=>{
      const part=rows.find(p=>p[0]===id);
      selected=part?id:null;
      box.querySelectorAll('[data-part-id]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.partId===selected));
+     for(const {id,el,btn} of pins)for(const e of [el,btn])e.setAttribute('aria-pressed',selected===id);
      const fact=$('.xp-fact');
-     fact.textContent=part?part[3+language]:T('Select a structure on the model or in the list.','Wähle eine Struktur am Modell oder in der Liste.');
+     fact.textContent=part?part[3+language]:together?T('Follow the numbered points from the stomach to the rectum. Markers stay visible through overlying tissue.','Folge den Zahlen vom Magen bis zum Mastdarm. Die Markierungen zeigen auch verdeckte Strukturen.'):T('Select a structure on the model or in the list.','Wähle eine Struktur am Modell oder in der Liste.');
      if(part){
        const label=document.createElement('strong');label.textContent=part[1+language];
        fact.prepend(label,document.createElement('br'));
@@ -574,11 +643,17 @@ window.OrganView=(()=>{
      panning=on;pan.setAttribute('aria-pressed',on);canvas.style.cursor=on?'move':'grab';
    }
    function reset(){
-     [yaw,pitch]=cut?(type==='artery'?[-.45,-.45]:[-.1,-.07]):(views[type]||[0,0]);
+     [yaw,pitch]=cut?(type==='artery'?[-.45,-.45]:[-.1,-.07]):(views[together?'both':type]||[0,0]);
      size=1;panX=panY=0;setPan(false);describe(null);
    }
    async function setup(keep=false){
      if(keep!==true)inside=false;
+     together=gut(type)&&keep==='both';
+     pair.hidden=!gut(type);pair.setAttribute('aria-pressed',together);
+     trail.hidden=true;
+     for(const {el} of pins)el.hidden=true;
+     if(together&&!field.parentNode){canvas.before(field);field.prepend(canvas)}
+     else if(!together&&field.parentNode){field.before(canvas);field.remove()}
      peel.hidden=!layers[type];peel.textContent=T('Inside','Innen');
      peel.setAttribute('aria-pressed',inside);
      const generation=++token;
@@ -587,8 +662,8 @@ window.OrganView=(()=>{
      link.href='https://openstax.org/books/anatomy-and-physiology-2e/pages/'+chapter[type];
      link.textContent='OpenStax · '+text[type][0][language]+' ↗';
      credits();map=null;scene=null;rows=[];cancelAnimationFrame(frame);clearTimeout(timer);
-     box.querySelectorAll('[data-view]').forEach(b=>b.setAttribute('aria-pressed',!inside&&(b.dataset.view==='cut')===cut));
-     canvas.setAttribute('aria-label',text[type][0][language]+' · '+(cut?T('Illustrated section','Schematischer Schnitt'):'3D Atlas'));
+     box.querySelectorAll('[data-view]').forEach(b=>b.setAttribute('aria-pressed',!inside&&!together&&(b.dataset.view==='cut')===cut));
+     canvas.setAttribute('aria-label',together?T('Small and large intestines','Dünn- und Dickdarm'):text[type][0][language]+' · '+(cut?T('Illustrated section','Schematischer Schnitt'):'3D Atlas'));
      const legend=$('.xp-legend');legend.replaceChildren();
      $('.xp-fact').replaceChildren();status.hidden=cut;
      status.textContent=T('Loading model…','Modell wird geladen…');
@@ -598,10 +673,18 @@ window.OrganView=(()=>{
      if(!cut&&type==='eye')caption.textContent+=T(' The clear cornea is shown when selected.',' Die durchsichtige Hornhaut wird bei Auswahl sichtbar.');
      if(!cut&&type==='kidney'&&inside)caption.textContent+=T(' The front of the cortex is hidden to reveal the pyramids.',' Die Rinde ist vorne ausgeblendet, damit die Pyramiden sichtbar sind.');
      try{
-       const next=cut?geometry(type,true):await atlas(type);
+       if(!cut&&gut(type)){
+         caption.textContent='HuBMAP Human Reference Atlas · '+T('Reference anatomy in teaching colours. ','Beispielanatomie in Lehrfarben. ')+(together||type==='large'?T('The pouch-like folds of the colon (haustra) are emphasised for teaching.','Die Ausbuchtungen des Dickdarms (Haustren) sind zur Veranschaulichung betont.'):T('Loop positions vary between people.','Die Lage der Darmschlingen ist individuell verschieden.'));
+       }
+       const next=cut?geometry(type,true):await atlas(together?'both':type);
        if(generation!==token||!canvas.isConnected)return;
        scene=next;status.hidden=true;
+       if(together){scene.pins=pins;trail.hidden=false}
        rows=cut?text[type].slice(1).filter(p=>p[0]!==63):(layers[type]?.[inside?1:0]||scene.ids).map(id=>parts.get(id));
+       if(gut(type)&&!cut){
+         const path=[43,44,45,79,47,77,48,49,50,51,80];
+         rows.sort((a,b)=>path.indexOf(a[0])-path.indexOf(b[0]));
+       }
        for(const [id,en,de] of rows){
          const b=document.createElement('button');b.dataset.partId=id;b.textContent=T(en,de);
          b.style.setProperty('--swatch',palette[id]);b.onclick=()=>describe(selected===id?null:id);legend.append(b);
@@ -610,7 +693,7 @@ window.OrganView=(()=>{
      }catch(e){
        if(generation!==token)return;
        status.hidden=false;status.textContent=T('Atlas unavailable. Try again or open the schematic.','Atlas nicht verfügbar. Erneut versuchen oder das Schema öffnen.');
-       const retry=document.createElement('button');retry.textContent=T('Retry','Erneut versuchen');retry.onclick=setup;status.append(retry)
+       const retry=document.createElement('button');retry.textContent=T('Retry','Erneut versuchen');retry.onclick=()=>setup(together?'both':false);status.append(retry)
      }
    }
    function turn(x,y){yaw+=x;pitch=clamp(pitch+y,-1.56,1.56);paint(true)}
