@@ -4,7 +4,6 @@ window.OrganView=(()=>{
  const {sin,cos,PI,exp,max,min,hypot}=Math, TAU=2*PI;
  const clamp=(n,a,b)=>max(a,min(b,n));
  const palette=['#b34337','#ffab79','#da604c','#ffe1a1','#e14c3a','#5085ad','#dc6158','#f8997b','#f4bd96','#c55a46','#ffe1b3','#ae3a3b','#fbca9a','#f7a274','#cc3c34'];
- const rgb=palette.map(x=>[1,3,5].map(i=>parseInt(x.slice(i,i+2),16)));
  const text={
    kidney:[['Kidney','Niere'],
     [0,'Outer surface','Außenseite','The capsule covers the kidney. The indentation is where the vessels and renal pelvis meet the organ.','Die Kapsel umgibt die Niere. An der Einbuchtung liegen die Gefäße und das Nierenbecken.'],
@@ -23,13 +22,104 @@ window.OrganView=(()=>{
     [11,'Muscle layer','Muskelschicht','Smooth muscle in the media can change the diameter of the vessel.','Die glatte Muskulatur der Media kann den Gefäßdurchmesser verändern.'],
     [12,'Outer layer','Außenschicht','Connective tissue supports the vessel and anchors it to surrounding tissues.','Bindegewebe stützt das Gefäß und verbindet es mit dem umliegenden Gewebe.']]
  };
+ const groups=[
+   ['Circulation & breathing','Kreislauf und Atmung','heart','lungs','artery'],
+   ['Digestion','Verdauung','stomach','liver','gallbladder','pancreas','small','large'],
+   ['Urinary & immune systems','Harn- und Immunsystem','kidney','spleen'],
+   ['Brain & senses','Gehirn und Sinne','brain','eye']
+ ];
+ const chapter={
+   kidney:'25-3-gross-anatomy-of-the-kidney',stomach:'23-4-the-stomach',artery:'20-1-structure-and-function-of-blood-vessels',
+   lungs:'22-2-the-lungs',heart:'19-1-heart-anatomy',brain:'13-2-the-central-nervous-system',eye:'14-1-sensory-perception',
+   spleen:'21-1-anatomy-of-the-lymphatic-and-immune-systems'
+ };
+ const internal=new Set([1,2,7,10,11]);
+ function organ(key,en,de,parts){
+   text[key]=[[en,de],...parts.map(([id,color,a,b,c,d,inside])=>{
+     palette[id]=color;
+     if(inside)internal.add(id);
+     return [id,a,b,c,d]
+   })];
+   if(!chapter[key])chapter[key]=['small','large'].includes(key)?'23-5-the-small-and-large-intestines':'23-6-accessory-organs-in-digestion-the-liver-pancreas-and-gallbladder';
+ }
+ organ('heart','Heart','Herz',[
+  [15,'#bc4342','Heart muscle','Herzmuskel','Muscle contractions pump blood. The left ventricle has a thicker wall.','Der Muskel pumpt Blut. Die linke Kammer hat eine dickere Wand.'],
+  [16,'#749bc6','Right atrium','Rechter Vorhof','Receives blood returning from the body.','Hier kommt Blut aus dem Körper an.',1],
+  [17,'#406aa0','Right ventricle','Rechte Kammer','Pumps blood to the lungs.','Pumpt Blut zur Lunge.',1],
+  [18,'#fc9078','Left atrium','Linker Vorhof','Receives oxygen-rich blood from the lungs.','Hier kommt sauerstoffreiches Blut aus der Lunge an.',1],
+  [19,'#9b253c','Left ventricle','Linke Kammer','Pumps blood into the aorta.','Pumpt Blut in die Aorta.',1],
+  [20,'#eb5341','Aorta','Aorta','Carries blood from the left ventricle to the body.','Leitet Blut aus der linken Kammer in den Körper.'],
+  [21,'#537cb7','Pulmonary arteries','Lungenarterien','Carry blood from the right ventricle towards the lungs.','Bringen Blut aus der rechten Kammer zur Lunge.'],
+  [63,'#ef7850','Coronary arteries','Herzkranzarterien','Supply the heart muscle with oxygen-rich blood.','Versorgen den Herzmuskel mit sauerstoffreichem Blut.'],
+  [64,'#ffd9a3','Atrioventricular valves','Segelklappen','Prevent blood flowing back into the atria when the ventricles contract.','Verhindern beim Zusammenziehen der Kammern den Rückfluss in die Vorhöfe.',1],
+  [22,'#76a4ce','Venae cavae','Hohlvenen','Return blood from the body to the right atrium.','Leiten Blut aus dem Körper zum rechten Vorhof.']
+ ]);
+ organ('lungs','Lungs','Lunge',[
+  [23,'#d96f74','Right lung','Rechte Lunge','On your left in the front view. Its three lobes contain tiny air sacs for gas exchange.','In der Vorderansicht links im Bild. In den drei Lappen findet der Gasaustausch in den Lungenbläschen statt.'],
+  [24,'#ed9290','Left lung','Linke Lunge','Has two lobes and an indentation that makes room for the heart.','Hat zwei Lappen und eine Einbuchtung für das Herz.'],
+  [25,'#edbe94','Trachea','Luftröhre','Cartilage supports this airway as air passes to and from the lungs.','Knorpel hält diesen Atemweg offen.'],
+  [26,'#ffdea4','Bronchi','Bronchien','Branching airways distribute air in each lung.','Verzweigte Luftwege verteilen die Luft in der Lunge.']
+ ]);
+ organ('liver','Liver','Leber',[
+  [27,'#a6443c','Right lobe','Rechter Leberlappen','The larger lobe. Liver cells process nutrients and produce bile.','Der größere Lappen. Leberzellen verarbeiten Nährstoffe und bilden Galle.'],
+  [28,'#bf5d4c','Left lobe','Linker Leberlappen','Extends towards the stomach. Like the right lobe, it stores energy as glycogen.','Reicht zum Magen. Wie der rechte Lappen speichert er Energie als Glykogen.'],
+  [29,'#91ac41','Bile ducts','Gallengänge','Collect bile from the liver and conduct it towards the small intestine.','Sammeln Galle und leiten sie zum Dünndarm.'],
+  [30,'#719234','Gallbladder','Gallenblase','Stores bile on the underside of the liver.','Speichert Galle an der Unterseite der Leber.']
+ ]);
+ organ('gallbladder','Gallbladder','Gallenblase',[
+  [31,'#739343','Muscular wall','Muskelwand','Contracts to release stored bile.','Zieht sich zusammen und gibt gespeicherte Galle ab.'],
+  [32,'#b4c85e','Mucosa','Schleimhaut','Absorbs water and concentrates bile.','Entzieht der Galle Wasser und konzentriert sie.',1],
+  [33,'#89ab51','Cystic duct','Gallenblasengang','Bile can pass into or out of the gallbladder through this duct.','Durch diesen Gang fließt Galle in die Gallenblase oder aus ihr heraus.']
+ ]);
+ organ('pancreas','Pancreas','Bauchspeicheldrüse',[
+  [34,'#e99852','Head','Kopf','Fits into the curve of the duodenum, the first part of the small intestine.','Liegt im Bogen des Zwölffingerdarms am Anfang des Dünndarms.'],
+  [35,'#f1af57','Body','Körper','The gland behind the stomach makes digestive enzymes and hormones such as insulin.','Die Drüse hinter dem Magen bildet Verdauungsenzyme und Hormone wie Insulin.'],
+  [36,'#ffcc7b','Tail','Schwanz','The narrow end extends towards the spleen.','Das schmale Ende reicht in Richtung Milz.'],
+  [37,'#fff0bb','Pancreatic duct','Bauchspeicheldrüsengang','Carries digestive juice to the duodenum.','Leitet Verdauungssaft in den Zwölffingerdarm.',1]
+ ]);
+ organ('spleen','Spleen','Milz',[
+  [38,'#874567','Capsule','Kapsel','A layer of connective tissue encloses the spleen.','Eine Schicht aus Bindegewebe umhüllt die Milz.'],
+  [39,'#b34455','Red pulp','Rote Pulpa','Filters blood and removes old red blood cells.','Filtert Blut und entfernt alte rote Blutkörperchen.',1],
+  [40,'#f7d9bb','White pulp','Weiße Pulpa','Clusters of immune cells help recognise germs in the blood.','Gruppen von Immunzellen helfen, Erreger im Blut zu erkennen.',1],
+  [41,'#cd4444','Splenic artery','Milzarterie','Supplies the spleen with blood.','Versorgt die Milz mit Blut.'],
+  [42,'#5279ae','Splenic vein','Milzvene','Drains blood towards the portal vein.','Führt Blut in Richtung Pfortader ab.']
+ ]);
+ organ('small','Small intestine','Dünndarm',[
+  [43,'#df8059','Duodenum','Zwölffingerdarm','Receives food from the stomach, bile and pancreatic juice.','Nimmt den Speisebrei aus dem Magen, Galle und Bauchspeichel auf.'],
+  [44,'#ef9577','Jejunum','Leerdarm','Absorbs much of the digested food.','Nimmt einen großen Teil der Nährstoffe auf.'],
+  [45,'#d97870','Ileum','Krummdarm','Absorbs vitamin B12 and bile salts and joins the large intestine.','Nimmt Vitamin B12 und Gallensalze auf und mündet in den Dickdarm.'],
+  [46,'#ffcc9a','Inner folds','Schleimhautfalten','Folds increase the surface available for absorption.','Falten vergrößern die Fläche zur Aufnahme von Nährstoffen.',1]
+ ]);
+ organ('large','Large intestine','Dickdarm',[
+  [47,'#d87452','Caecum','Blinddarm','Receives contents from the end of the small intestine.','Nimmt den Darminhalt aus dem Dünndarm auf.'],
+  [48,'#ec915f','Ascending colon','Aufsteigender Dickdarm','Carries contents up the right side of the body and absorbs water.','Transportiert den Inhalt rechts nach oben und nimmt Wasser auf.'],
+  [49,'#efa56d','Transverse colon','Querdarm','Runs across the upper abdomen and absorbs water and salts.','Verläuft quer durch den Oberbauch und nimmt Wasser und Salze auf.'],
+  [50,'#df8057','Descending colon','Absteigender Dickdarm','Runs down the left side of the body.','Verläuft auf der linken Körperseite nach unten.'],
+  [51,'#c96151','Sigmoid colon & rectum','Sigma und Mastdarm','The S-shaped sigmoid leads into the rectum, which stores stool.','Das S-förmige Sigma führt in den Mastdarm, der Stuhl speichert.'],
+  [52,'#ffcc92','Inner lining','Schleimhaut','Absorbs water and secretes mucus.','Nimmt Wasser auf und gibt Schleim ab.',1]
+ ]);
+ organ('brain','Brain','Gehirn',[
+  [53,'#e39686','Cerebrum','Großhirn','Supports thinking, sensation and voluntary movement.','Ermöglicht Denken, Sinneswahrnehmung und bewusste Bewegung.'],
+  [54,'#bc685f','Cerebellum','Kleinhirn','Helps coordinate movement and balance.','Hilft, Bewegung und Gleichgewicht zu koordinieren.'],
+  [55,'#eeae73','Brainstem','Hirnstamm','Links the brain to the spinal cord and helps regulate breathing.','Verbindet Gehirn und Rückenmark und hilft, die Atmung zu steuern.'],
+  [56,'#ffe0ab','Corpus callosum','Balken','A bundle of fibres connects the two cerebral hemispheres.','Ein Bündel von Nervenfasern verbindet die beiden Großhirnhälften.',1]
+ ]);
+ organ('eye','Eye','Auge',[
+  [57,'#e7ded2','Sclera','Lederhaut','The tough outer layer protects the eyeball.','Die feste äußere Schicht schützt den Augapfel.'],
+  [58,'#44978c','Iris','Regenbogenhaut','Changes pupil size to control how much light enters.','Steuert über die Pupillengröße den Lichteinfall.'],
+  [59,'#85c4de','Lens','Linse','Helps focus light on the retina.','Hilft, Licht auf der Netzhaut zu bündeln.',1],
+  [60,'#e77850','Retina','Netzhaut','Light-sensitive cells convert light into nerve signals.','Lichtempfindliche Zellen wandeln Licht in Nervensignale um.',1],
+  [61,'#f1bb6a','Optic nerve','Sehnerv','Carries visual signals towards the brain.','Überträgt Sehsignale zum Gehirn.'],
+  [62,'#a3d8e6','Cornea','Hornhaut','The clear front of the eye bends incoming light.','Die durchsichtige Vorderseite des Auges bricht einfallendes Licht.']
+ ]);
+ const rgb=palette.map(x=>[1,3,5].map(i=>parseInt(x.slice(i,i+2),16)));
  function geometry(type,cut){
    const points=[],faces=[];
    function mesh(id,n,m,fn){
      const base=points.length;
      for(let j=0;j<=m;j++)for(let i=0;i<=n;i++){
        const p=fn(i/n,j/m),k=points.length;
-       points.push([...p.slice(0,3),id,p[3]??1,0,0,0]);
+       points.push([...p.slice(0,3),typeof id==='function'?id(j/m):id,p[3]??1,0,0,0]);
        if(i&&j)faces.push(k-n-2,k-n-1,k,k-n-2,k,k-1);
      }
      // Vertex normals from neighbouring surface tangents.
@@ -47,6 +137,182 @@ window.OrganView=(()=>{
        const angle=Math.atan2(b[1]-a[1],b[0]-a[0]);
        return [x-r*sin(angle)*cos(TAU*u),y+r*cos(angle)*cos(TAU*u),z+r*sin(TAU*u)]
      })
+   }
+   // Smooth variable-width sweeps. A cut exposes the lumen and the thickness of its wall.
+   function sweep(id,path,inside=0,ripple=0,steps=8){
+     const n=(path.length-1)*steps,rows=[];
+     for(let i=0;i<=n;i++){
+       const t=i/steps,j=min(path.length-2,Math.floor(t)),f=t-j;
+       rows.push(path[j].map((b,k)=>{
+         const a=path[max(0,j-1)][k],c=path[j+1][k],d=path[min(path.length-1,j+2)][k];
+         return b+.5*f*(c-a+f*(2*a-5*b+4*c-d+f*(3*(b-c)+d-a)));
+       }));
+     }
+     const section=(u,v,q)=>{
+       const i=Math.round(v*n),[x,y,z,r]=rows[i],a=rows[max(0,i-1)],b=rows[min(n,i+1)];
+       const angle=Math.atan2(b[1]-a[1],b[0]-a[0]),t=cut&&inside?PI*(1+u):TAU*u;
+       const s=r*q*(1+ripple*cos(v*TAU*(path.length-1)*1.6));
+       return [x-s*sin(angle)*cos(t),y+s*cos(angle)*cos(t),z+s*sin(t)]
+     };
+     mesh(id,24,n,(u,v)=>section(u,v,1));
+     if(cut&&inside){
+       mesh(inside,24,n,(u,v)=>section(u,v,.67+.055*cos(v*TAU*(path.length-1)*3)));
+       for(const side of [0,1])mesh(id,2,n,(u,v)=>[...section(side,v,.6+.4*u),1.18]);
+     }
+   }
+   function oval(id,x,y,z,w,h,d,angle=0,half=false,warp=(x,y,z)=>[x,y,z],quality=48){
+     const co=cos(angle),si=sin(angle);
+     const pt=(a,r,t)=>{
+       const [p,q,b,col]=warp(r*cos(a),r*sin(a),t);
+       return [x+w*p*co-h*q*si,y+h*q*co+w*p*si,z+d*b,col]
+     };
+     mesh(id,quality,quality/2,(u,v)=>{
+       const theta=(.00001+.99998*(half?v*.5:v))*PI;
+       return pt(TAU*u,sin(theta),-cos(theta))
+     });
+     if(half)mesh(id,quality,10,(u,v)=>pt(TAU*u,v,0));
+   }
+   if(type==='heart'){
+     sweep(22,[[-65,-91,-13,11],[-64,-25,-14,11],[-62,21,-14,11],[-60,63,-12,10]]);
+     sweep(20,[[17,0,-12,15],[0,-43,-15,14],[-9,-77,-15,14],[1,-92,-15,14],[25,-94,-16,14],[44,-82,-24,13],[48,-35,-42,12]]);
+     for(let j=0;j<3;j++)pipe(20,[[-4+13*j,-88,-17,5],[-10+15*j,-111,-17,4.7]]);
+     sweep(21,[[-23,13,-1,12],[-15,-31,5,13],[13,-60,2,12],[53,-67,-10,9],[83,-66,-12,9]]);
+     sweep(21,[[10,-56,-9,10],[-45,-59,-23,9],[-82,-60,-24,9]]);
+     oval(15,1,16,0,74,79,49,-.41,cut,(x,y,z)=>[x*(1-.35*y),y+.08*x,z]);
+     if(cut){
+       for(const [id,x,y,w,h,t] of [[16,-48,-15,28,25,-.2],[17,-26,34,25,41,-.66],[18,29,-17,30,22,.12],[19,27,42,21,42,-.45]]){
+         oval(id,x,y,0,w,h,4,t,false,(x,y,z)=>[x*(1-.18*y),y,z,.77+.28*z])
+       }
+       for(const x of [-43,28])for(const dir of [-1,1])pipe(64,[[x+dir*15,1,6,3],[x+dir*6,12,6,1]]);
+     }else{
+       sweep(63,[[5,-37,39,3],[-13,-5,48,3],[-9,24,49,2.7],[10,56,44,2],[29,82,32,1]]);
+       sweep(63,[[-11,14,48,2],[-32,21,43,2],[-43,34,34,1]]);
+     }
+   }
+   if(type==='lungs'){
+     for(const side of [-1,1]){
+       oval(side<0?23:24,side*53,2,0,47,83,42,0,cut,(x,y,z)=>{
+         const notch=side>0&&x<0?max(0,-x)**2*.36*exp(-((y-.33)**2)*7):0;
+         const stripe=exp(-((y-.36+.33*side*x)**2)*520)+(side<0?exp(-((y+.05)**2)*420)*max(0,.6-x):0);
+         return [x*(.96+.23*y)+notch+side*.045*y,y+.12*(1-x*x)*max(0,y)**2,z*(1-.045*stripe),1-.24*stripe+.024*sin(39*x+5*y)*cos(51*y)]
+       },96);
+     }
+     sweep(25,[[0,-105,0,10],[0,-55,0,10],[0,-29,0,11]],0,.055,32);
+     for(const s of [-1,1]){
+       const f=cut?1:-1;
+       sweep(26,[[0,-33,0,10],[s*22,-14,1*f,7.5],[s*44,6,3*f,6],[s*56,33,3*f,4],[s*56,60,3*f,1]]);
+       for(const [a,b,x,y] of [[27,-10,44,-56],[43,5,79,-15],[53,25,81,39],[56,36,39,58]]){
+         sweep(26,[[s*a,b,3*f,4],[s*(a+x)/2,(b+y)/2,3*f,2.8],[s*x,y,3*f,1]]);
+         sweep(26,[[s*(a+x)/2,(b+y)/2,3*f,2.5],[s*((a+x)/2+11),(b+y)/2-8,3*f,1]]);
+       }
+     }
+   }
+   if(type==='liver'){
+     oval(27,-37,-3,0,72,61,44,-.29,cut,(x,y,z)=>[x,y*(.92-.24*x)-.08*x,z]);
+     oval(28,45,-22,-1,68,37,35,-.14,cut,(x,y,z)=>[x,y*(.95-.4*x),z]);
+     oval(30,-39,50,12,15,28,13,.83);
+     const z=cut?3:-7;
+     sweep(29,[[-35,39,z,5],[-15,33,z,4],[-2,39,z,4],[4,72,z,5]]);
+     sweep(29,[[-1,42,z,4],[-1,16,z,4],[-27,-5,z,4],[-65,-22,z,2]]);
+     sweep(29,[[-1,15,z,4],[27,-10,z,4],[72,-19,z,2]]);
+     if(cut)for(let s of [-1,1])for(let i=0;i<2;i++)pipe(29,[[s*(25+19*i),-7-6*i,3,3],[s*(36+17*i),i?10:-37,3,1]]);
+   }
+   if(type==='gallbladder'){
+     sweep(33,[[22,-46,-3,11],[32,-64,-3,9],[53,-64,-4,8],[66,-86,-4,8],[82,-93,-4,8]]);
+     const pear=(x,y,z)=>[x*(.86+.44*y),y,z*(.86+.4*y)];
+     oval(31,-12,13,0,56,90,48,.51,cut,pear);
+     if(cut)oval(32,-12,13,.5,48,82,4,.51,false,(x,y,z)=>[...pear(x,y,z),.89+.08*sin(48*x+3*sin(7*y))*cos(y*24)]);
+   }
+   if(type==='pancreas'){
+     const lobes=(x,y,z)=>{const a=.06*sin(21*x+1.5*sin(6*y))*cos(13*y+3*x)+.03*sin(31*y+6*z);return [x*(1+a),y*(1+a),z*(1+a),1+.9*a]};
+     oval(34,-65,22,0,34,49,26,-.27,cut,lobes,96);
+     oval(35,-2,-4,-1,64,28,23,-.19,cut,lobes,112);
+     oval(36,67,-22,-2,43,19,17,-.36,cut,lobes,88);
+     if(cut){
+       sweep(37,[[-94,39,3,4],[-71,33,3,4],[-60,8,3,3.8],[-15,0,3,3.5],[45,-15,3,3],[97,-35,3,1]]);
+       for(let j=0;j<11;j++){
+         const x=-54+j*13,y=2-.24*(x+20);
+         for(let s of [-1,1])pipe(37,[[x,y,3,1.8],[x+8,y+s*(j<7?18:12),3,.7]]);
+       }
+     }
+   }
+   if(type==='spleen'){
+     const bean=(x,y,z)=>[x+.34*max(0,-x)**2*exp(-7*y*y),y,z];
+     oval(38,23,2,0,65,96,42,.35,cut,bean);
+     if(cut){
+       oval(39,23,2,0,58,87,3,.35,false,bean);
+       for(let j=0;j<34;j++){
+         const r=Math.sqrt((j+.5)/34)*.91,t=j*2.4,x=r*cos(t),y=r*sin(t);
+         const [a,b]=bean(x,y,0);
+         oval(40,23+54*a-30*b,2+20*a+81*b,3,3.6,3.4,2,0,false,undefined,12)
+       }
+     }
+     for(const [id,s] of [[41,-1],[42,1]])sweep(id,[[-93,s*9,0,7],[-66,s*8,0,7],[-44,s*13,0,6],[-15,s*16,-3,5]]);
+   }
+   // A single centreline keeps the wall continuous across named segments.
+   if(type==='small'){
+     const path=[[5,-89,-8,11],[-28,-91,-6,11],[-45,-75,-4,11],[-34,-53,-4,11],[3,-54,-4,11],[28,-66,-4,11],
+       [65,-76,1,11],[85,-60,2,11],[72,-40,4,11],[28,-37,4,11],[-9,-23,2,11],[-60,-31,2,11],[-85,-14,2,11],[-62,2,2,11],[-8,4,1,11],[43,-8,0,11],[81,-3,0,11],[86,15,0,11],[56,25,0,11],
+       [18,25,1,10],[-24,41,3,10],[-66,29,3,10],[-85,41,4,10],[-66,58,4,10],[-30,67,3,10],[34,52,1,10],[71,64,3,10],[53,85,4,10],[6,80,2,10],[-46,93,0,10],[-86,82,0,10]];
+     sweep(v=>v*30<5?43:v*30<18?44:45,path,46);
+   }
+   if(type==='large'){
+     const path=[[-75,68,1,1],[-76,63,0,13],[-77,47,0,16],[-78,32,1,16],
+       [-79,6,0,16],[-78,-25,-2,16],[-82,-54,0,16],[-68,-72,0,16],
+       [-36,-67,6,16],[0,-58,11,16],[33,-64,10,16],[67,-83,3,15],
+       [84,-65,0,15],[81,-32,-4,15],[78,0,-5,14],[76,37,0,14],
+       [62,55,0,14],[28,44,5,14],[4,53,6,13],[25,76,3,12],[4,90,0,12],[1,109,0,12]];
+     sweep(v=>v*21<3?47:v*21<7?48:v*21<11?49:v*21<15?50:51,path,52,.078,14);
+     sweep(47,[[-70,58,0,5],[-63,73,3,4],[-50,79,6,3],[-42,74,7,2]]);
+   }
+   if(type==='brain'){
+     sweep(55,[[0,5,-4,17],[1,39,-4,21],[14,63,-7,14],[23,100,-9,10]]);
+     oval(54,56,41,-11,42,32,36,-.16,cut,(x,y,z)=>[x,y,z*(1+.04*cos(y*56)),.94+.08*cos(y*52+x*5)],88);
+     for(const side of cut?[-1]:[-1,1]){
+       oval(53,0,-22,side*33,105,68,34,-.03,false,(x,y,z)=>{
+         const a=x*18+2*sin(8*y+5*x)+z*3,b=y*13+1.4*cos(7*x+3*y)+2*z;
+         const groove=exp(-19*(sin(a)+.77*sin(b))**2);
+         const f=1-.053*groove+.027*cos(b*2);
+         return [x*f,y*f+.11*sin(4*x)*max(0,y),z*f,1-.28*groove]
+       },180);
+     }
+     if(cut){
+       oval(53,-1,-21,0,97,62,2,0,false,(x,y,z)=>[x,y,z,.93+.05*sin(14*x+sin(y*13))*sin(16*y+cos(x*12))]);
+       sweep(56,[[-41,-8,3,6],[-46,-25,4,8],[-29,-38,4,7],[6,-40,4,7],[28,-34,3,8],[36,-22,3,9],[30,-15,3,6]]);
+     }
+   }
+   if(type==='eye'){
+     // Side view, cornea on the left. The shell opens along the visual axis.
+     sweep(61,[[55,10,0,12],[80,11,0,12],[96,20,-7,11],[116,24,-15,11]]);
+     function shell(id,r,a,b,tint){
+       mesh(id,72,48,(u,v)=>{
+         const t=PI*(cut?1+u:2*u),p=a+(b-a)*v;
+         return [-9-r*cos(p),r*sin(p)*cos(t),r*sin(p)*sin(t),tint]
+       })
+     }
+     shell(57,83,.57,PI,1);
+     if(cut){
+       shell(60,75,.78,PI,.98);
+       for(const s of [-1,1])mesh(57,80,3,(u,v)=>[-9-(75+8*v)*cos(.57+u*(PI-.57)),s*(75+8*v)*sin(.57+u*(PI-.57)),0]);
+       oval(59,-55,0,0,14,32,31,0,true);
+     }
+     if(cut){
+       mesh(58,60,8,(u,v)=>{
+         const t=PI*(1+u),r=13+32*v;
+         return [-73-5*v,r*cos(t),r*sin(t),1+.08*sin(41*t)]
+       })
+     }
+     if(!cut){
+       // Iris and pupil as seen through the clear cornea.
+       mesh(58,96,24,(u,v)=>{
+         const r=v*36;
+         return [-78-27*(1-r*r/2116),r*cos(TAU*u),r*sin(TAU*u),r<13?.13:.92+.11*sin(151*u)]
+       });
+     }
+     mesh(62,60,16,(u,v)=>{
+       const t=PI*(cut?1+u:2*u),r=cut?46*v:36+10*v;
+       return [-78-27*(1-v*v),r*cos(t),r*sin(t),.95]
+     });
    }
    if(type==='kidney'){
      const shape=(x,y)=>[66*x-36*max(x,0)**2*exp(-y*y*10)-12+8*y*y,94*y-6];
@@ -93,7 +359,7 @@ window.OrganView=(()=>{
          return [p[0]+u*(q[0]-p[0]),p[1]+u*(q[1]-p[1]),0,1.22];
        });
      }
-   }else{
+   }else if(type==='artery'){
      const point=(u,t,r,tint=1)=>{
        const a=cut?PI*(1+u):TAU*u;
        return [r*cos(a)+12*sin(t*3-1.5),166*t-83,r*sin(a),tint];
@@ -141,8 +407,22 @@ window.OrganView=(()=>{
    const language=T(0,1);
    let type=initial,yaw,pitch,size,cut=true,selected=null,scene,map,frame;
    const $=s=>box.querySelector(s);
-   box.innerHTML='<div class="xp-tabs">'+Object.entries(text).map(([k,v])=>'<button data-type="'+k+'">'+v[0][language]+'</button>').join('')+'</div><div class="xp-stage"><div><div class="xp-canvas"><canvas width="840" height="700" tabindex="0"></canvas><div class="xp-angles"><button data-turn="-1">↶</button><button data-turn="1">↷</button><button data-zoom="-1">−</button><button data-zoom="1">+</button><button data-fit>'+T('Reset','Zurücksetzen')+'</button></div></div><p class="xp-note">'+T('Drag or use arrow keys to rotate. Tap a structure to identify it.','Ziehe oder nutze die Pfeiltasten zum Drehen. Tippe auf eine Struktur, um sie zu bestimmen.')+'</p></div><div><div class="xp-tabs"><button data-view="full">'+T('Outside','Außen')+'</button><button data-view="cut">'+T('Cutaway','Schnitt')+'</button></div><div class="xp-fact" role="status"></div><div class="xp-legend"></div></div></div><small>'+T('Schematic teaching models. Shapes, layers and sizes are simplified.','Schematische Lernmodelle. Formen, Schichten und Größen sind vereinfacht.')+'</small>';
-   const canvas=$('canvas');
+   box.innerHTML='<div class="xp-picker"><button data-next="-1">←</button><select></select><button data-next="1">→</button><span></span></div><div class="xp-stage"><div><div class="xp-canvas"><canvas width="840" height="700" tabindex="0"></canvas><div class="xp-angles"><button data-turn="-1">↶</button><button data-turn="1">↷</button><button data-zoom="-1">−</button><button data-zoom="1">+</button><button data-fit>'+T('Reset','Zurücksetzen')+'</button></div></div><p class="xp-note">'+T('Drag or use arrow keys to rotate. Tap a structure to identify it.','Ziehe oder nutze die Pfeiltasten zum Drehen. Tippe auf eine Struktur, um sie zu bestimmen.')+'</p></div><div><div class="xp-tabs"><button data-view="full">'+T('Outside','Außen')+'</button><button data-view="cut">'+T('Cutaway','Schnitt')+'</button></div><div class="xp-fact" role="status"></div><div class="xp-legend"></div></div></div><small>'+T('Schematic teaching models. Shapes, layers and sizes are simplified.','Schematische Lernmodelle. Formen, Schichten und Größen sind vereinfacht.')+'</small>';
+   const canvas=$('canvas'),picker=$('.xp-picker select'),order=groups.flatMap(g=>g.slice(2));
+   picker.setAttribute('aria-label',T('Select a 3D model','3D-Modell auswählen'));
+   for(const [en,de,...keys] of groups){
+     const label=document.createElement('optgroup');label.label=T(en,de);
+     keys.forEach(k=>label.append(new Option(text[k][0][language],k)));
+     picker.append(label);
+   }
+   const link=document.createElement('a');link.target='_blank';link.rel='noopener noreferrer';
+   const source=document.createElement('div');source.className='xp-refs';source.append(link);box.append(source);
+   picker.onchange=()=>{type=picker.value;setup()};
+   box.querySelectorAll('[data-next]').forEach(b=>{
+     const dir=+b.dataset.next;
+     b.setAttribute('aria-label',dir>0?T('Next model','Nächstes Modell'):T('Previous model','Vorheriges Modell'));
+     b.onclick=()=>{type=order[(order.indexOf(type)+dir+order.length)%order.length];setup()};
+   });
    function paint(){
      cancelAnimationFrame(frame);
      frame=requestAnimationFrame(()=>{if(canvas.isConnected)map=render(canvas,scene,yaw,pitch,size,selected)});
@@ -159,15 +439,19 @@ window.OrganView=(()=>{
      $('.xp-stage .xp-note').hidden=!!part;
      paint();
    }
-   function reset(){yaw=type==='artery'?-.45:-.19;pitch=type==='artery'?-.45:-.12;size=1;describe(null)}
+   function reset(){yaw=type==='artery'?-.45:type==='eye'?(cut?.16:1.04):-.14;pitch=type==='artery'?-.45:-.09;size=1;describe(null)}
    function setup(){
      scene=geometry(type,cut);
-     box.querySelectorAll('[data-type]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.type===type));
+     picker.value=type;
+     $('.xp-picker span').textContent=(order.indexOf(type)+1)+' / '+order.length;
+     link.href='https://openstax.org/books/anatomy-and-physiology-2e/pages/'+chapter[type];
+     link.textContent='OpenStax · '+text[type][0][language]+' ↗';
+     map=null;
      box.querySelectorAll('[data-view]').forEach(b=>b.setAttribute('aria-pressed',(b.dataset.view==='cut')===cut));
      canvas.setAttribute('aria-label',text[type][0][language]+' 3D');
      const legend=$('.xp-legend');legend.replaceChildren();
      for(const [id,en,de] of text[type].slice(1)){
-       if(!cut&&[1,2,7,10,11].includes(id))continue;
+       if((!cut&&internal.has(id))||(cut&&id===63))continue;
        const b=document.createElement('button');b.dataset.partId=id;b.textContent=T(en,de);
        b.style.setProperty('--swatch',palette[id]);b.onclick=()=>describe(selected===id?null:id);legend.append(b);
      }
@@ -177,7 +461,6 @@ window.OrganView=(()=>{
    function scale(dir){size=clamp(size+dir*.2,.65,1.85);paint()}
    box.querySelectorAll('[data-turn]').forEach(b=>{b.setAttribute('aria-label',+b.dataset.turn<0?T('Turn left','Nach links'):T('Turn right','Nach rechts'));b.onclick=()=>turn(.35*b.dataset.turn,0)});
    box.querySelectorAll('[data-zoom]').forEach(b=>{b.setAttribute('aria-label',+b.dataset.zoom<0?T('Zoom out','Verkleinern'):T('Zoom in','Vergrößern'));b.onclick=()=>scale(+b.dataset.zoom)});
-   box.querySelectorAll('[data-type]').forEach(b=>b.onclick=()=>{type=b.dataset.type;setup()});
    box.querySelectorAll('[data-view]').forEach(b=>b.onclick=()=>{cut=b.dataset.view==='cut';setup()});
    $('[data-fit]').onclick=reset;
    let drag;

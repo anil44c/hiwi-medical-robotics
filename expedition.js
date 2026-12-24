@@ -149,18 +149,13 @@ window.Expedition=(()=>{
  function models(type){
    const region=show(T('3D anatomy','3D-Anatomie'),true);
    OrganView.mount(region,type,T);
-   const refs=make('div','xp-refs','OpenStax · ');
-   for(const [section,en,de] of [['25-3-gross-anatomy-of-the-kidney','Kidney','Niere'],['23-4-the-stomach','Stomach','Magen'],['20-1-structure-and-function-of-blood-vessels','Vessels','Gefäße']]){
-     const link=make('a','',T(en,de));link.href='https://openstax.org/books/anatomy-and-physiology/pages/'+section;link.target='_blank';link.rel='noopener noreferrer';refs.append(link)
-   }
-   region.append(refs)
  }
  function passport(){
    const root=show(T('Robotics Passport','Robotik-Pass'));
    root.append(make('p','',earned()===5?T('All five badges earned!','Alle fünf Abzeichen gesammelt!'):T('Complete all three missions at each station to earn its badge.','Löse alle drei Missionen pro Station, um das Abzeichen zu erhalten.')));
    ids.forEach(id=>{
      const a=make('a','xp-route');
-     a.href=(id==='surgical-robotics'?'station-7.html?v=lab1':location.pathname.endsWith('station-7.html')?'index.html?v=lab1':'')+'#station/'+id;
+     a.href=(id==='surgical-robotics'?'station-7.html?v=atlas2':location.pathname.endsWith('station-7.html')?'index.html?v=atlas2':'')+'#station/'+id;
      a.innerHTML=stamp(id)+'<strong>'+title(id)+'</strong><span>'+count(id)+'/3</span><span aria-hidden="true">→</span>';
      a.onclick=e=>{
        if(e.ctrlKey||e.metaKey||e.shiftKey)return;
@@ -189,19 +184,28 @@ window.Expedition=(()=>{
    station.add(new Option(T('All stations','Alle Stationen'),''));ids.forEach(id=>station.add(new Option(title(id),id)));
    kind.add(new Option(T('All activities','Alle Aktivitäten'),''));kind.add(new Option(T('Missions','Missionen'),'mission'));kind.add(new Option('Quiz','quiz'));
    const report=root.querySelector('.xp-report'),note=root.querySelector('p'),stats=root.querySelector('.xp-stats'),actions=root.querySelector('.xp-row:last-of-type');
-   let imported=null;
+   let imported=null,all=false;
+   const heading=root.querySelector('h3');
+   const toggle=btn('',()=>{all=!all;draw()});
+   const line=make('div','xp-row xp-review');
+   report.before(line);line.append(heading,toggle);
    function draw(){
      const results=imported||Object.values(read('scores'));
      const rows=results.filter(r=>(!station.value||r.id===station.value)&&(!kind.value||r.kind===kind.value));
      const wrong=r=>r.total-r.right;
      const total=rows.reduce((v,r)=>v+r.total,0),right=rows.reduce((v,r)=>v+r.right,0);
-     note.textContent=(imported?T('Combined files only. ','Nur zusammengeführte Dateien. '):T('This browser only. ','Nur dieser Browser. '))+T('Counts anonymous quiz answers and mission checks, including retries. No names or student IDs.','Gezählt werden anonyme Quizantworten und Missionsversuche einschließlich Wiederholungen. Keine Namen oder Schüler-IDs.');
+     note.textContent=(imported?T('Combined files only. ','Nur zusammengeführte Dateien. '):T('This browser only. ','Nur dieser Browser. '))+T('Use this report to see which questions to revisit with the group. Each quiz answer or mission check counts as one attempt, including retries. No names or student IDs.','Hier siehst du, welche Fragen du mit der Gruppe besprechen kannst. Jede Quizantwort und jede geprüfte Mission zählt als Versuch, auch bei Wiederholungen. Keine Namen oder Schüler-IDs.');
      stats.replaceChildren();report.replaceChildren();
      for(const [label,n] of [[T('Attempts','Versuche'),total],[T('Correct','Richtig'),right],[T('Success rate','Erfolgsquote'),total?Math.round(right*100/total)+'%':'—']]){
        const tile=make('div');tile.append(make('strong','',n),make('span','',label));stats.append(tile)
      }
      if(!rows.length)report.append(make('p','',T('No attempts yet for this selection.','Für diese Auswahl gibt es noch keine Versuche.')));
-     rows.sort((a,b)=>wrong(b)-wrong(a)||b.total-a.total).forEach(r=>{
+     const missed=rows.filter(r=>wrong(r)>0);
+     heading.textContent=all?T('All questions','Alle Fragen'):T('Most missed questions','Häufigste Fehler');
+     toggle.hidden=!rows.length;
+     toggle.textContent=all?T('Show mistakes','Fehler anzeigen'):T('Show all questions','Alle Fragen anzeigen');
+     if(!all&&rows.length&&!missed.length)report.append(make('p','xp-fact',T('All answers were correct. No questions to review.','Alle Antworten waren richtig. Es gibt keine Fehler zu besprechen.')));
+     (all?rows:missed).sort((a,b)=>wrong(b)-wrong(a)||b.total-a.total).forEach(r=>{
        const item=make('div','xp-report-item');
        item.append(make('small','',title(r.id)+' · '+(r.kind==='quiz'?'Quiz':T('Mission','Mission'))),make('div','',value(r.prompt)),make('strong','',wrong(r)+' / '+r.total+' '+T('incorrect','falsch')+' · '+Math.round(r.right*100/r.total)+'% '+T('correct','richtig')));
        const gauge=make('progress');gauge.max=r.total;gauge.value=r.right;gauge.setAttribute('aria-label',T('Correct','Richtig'));item.append(gauge);report.append(item)
@@ -303,7 +307,7 @@ window.Expedition=(()=>{
  }
  const pack='sparc-demo-offline-v1';
  const files=[
-   'index.html','station-7.html','learning-tools.js?v=lab1','learning-tools.css?v=lab1','expedition.js?v=1','expedition.css?v=1','organ-view.js?v=1',
+   'index.html','station-7.html','learning-tools.js?v=lab1','learning-tools.css?v=lab1','expedition.js?v=2','expedition.css?v=2','organ-view.js?v=2',
    'station-auth.js','station-content.json','manage.js','laparoscopy.css','laparoscopy.js?v=lab1','organ-activities.css','organ-activities.js?v=belly-1222',
    'dark-mode.css','board-guide.js?v=steps1','circulation-game.css?v=1','circulation-game.js?v=2','station-7-body.css','station-lumi-quizzes.js?v=lab1',
    ...['fau-logo.svg','sparc-logo.svg','abdomen-tiesworks-unlabelled.webp','vascular-textbook.webp','renal-biopsy.webp','station7-anatomy-quality.b64',
@@ -368,7 +372,7 @@ window.Expedition=(()=>{
  function tools(id){
    const line=make('div','xp-tools');
    const pass=btn('',passport,'pass','xp-btn xp-main');pass.append(make('span','xp-pass-title'));
-   line.append(pass,btn(T('3D anatomy','3D-Anatomie'),()=>models(id==='laparoscopy'?'stomach':id==='catheter'?'artery':'kidney'),'box'));
+   line.append(pass,btn(T('3D anatomy','3D-Anatomie'),()=>models(id==='laparoscopy'?'stomach':id==='catheter'?'heart':id==='surgical-robotics'?'brain':'kidney'),'box'));
    if(!id)line.append(btn(T('Teacher dashboard','Lehrkräfte-Übersicht'),teacher,'team'));
    line.append(btn(T('Offline','Offline'),offline,'offline'));
    return line
