@@ -32,17 +32,17 @@ window.Expedition=(()=>{
  [['Choose two outputs a robot can use to signal a warning.','Wähle zwei Ausgaben, mit denen ein Roboter warnen kann.'],[['Flashing light','Blinklicht'],['Microphone','Mikrofon'],['Buzzer','Summer'],['Distance sensor','Abstandssensor']],[0,2],['Outputs send signals. Sensors receive them.','Ausgaben senden Signale. Sensoren empfangen sie.']],
  [['Arrange one control cycle for a robot that stops at a wall.','Ordne einen Regelzyklus für einen Roboter, der vor einer Wand anhält.'],[['Stop the motors','Motoren anhalten'],['Compare with the safe distance','Mit dem Sicherheitsabstand vergleichen'],['Measure distance','Abstand messen'],['Check that the robot has stopped','Stillstand prüfen']],[2,1,0,3],['Measure, decide, act, then check the result.','Messen, entscheiden, handeln und das Ergebnis prüfen.']]],
  laparoscopy:[
- [['What supplies the view inside the training box?','Was liefert das Bild aus der Trainingsbox?'],[['Grasper','Greifer'],['Phone camera','Handykamera'],['Ring','Ring']],[1],['The smartphone shows the tip on its screen.','Das Smartphone zeigt die Spitze auf dem Bildschirm.']],
- [['Which two moves help clear a peg?','Welche zwei Bewegungen helfen, den Ring vom Stift zu lösen?'],[['Close the grasper around the ring','Greifer um den Ring schließen'],['Push the ring sideways first','Den Ring zuerst seitlich drücken'],['Release below the peg tip','Unterhalb der Stiftspitze loslassen'],['Lift above the peg tip','Über die Stiftspitze anheben']],[0,3],['Hold the ring and lift it clear before moving sideways.','Halte den Ring fest und hebe ihn vor der Seitwärtsbewegung über den Stift.']],
- [['Plan a ring transfer in the training box.','Plane den Ringtransfer in der Trainingsbox.'],[['Lower and release','Absenken und loslassen'],['Grip the ring','Ring greifen'],['Move over the empty peg','Über den freien Stift bewegen'],['Lift clear of the starting peg','Über den Startstift heben']],[1,3,2,0],['Grip, lift, move, release.','Greifen, anheben, bewegen, loslassen.']]],
+ [["Which part of the intestine frames the loops of the small intestine in the video?","Welcher Darmabschnitt umgibt im Video die Schlingen des Dünndarms?"],[["The duodenum","Der Zwölffingerdarm"],["The large intestine","Der Dickdarm"],["The jejunum","Der Leerdarm"]],[1],["The large intestine forms a frame around the loops of the small intestine.","Der Dickdarm bildet einen Rahmen um die Schlingen des Dünndarms."],21],
+ [["Which two statements about the abdominal wall are true?","Welche zwei Aussagen über die Bauchdecke stimmen?"],[["It forms the inner lining of the stomach.","Sie kleidet den Magen von innen aus."],["It protects the abdominal organs.","Sie schützt die Bauchorgane."],["It shrinks when carbon dioxide enters the abdomen.","Sie schrumpft, wenn Kohlendioxid in den Bauchraum gelangt."],["Carbon dioxide in the abdomen can lift it away from the organs.","Kohlendioxid im Bauchraum kann sie von den Organen abheben."]],[1,3],["The abdominal wall protects the organs. Gas in the abdominal cavity lifts this wall, leaving room for the camera and instruments.","Die Bauchdecke schützt die Organe. Gas im Bauchraum hebt die Bauchdecke an. So entsteht Platz für Kamera und Instrumente."],26],
+ [["Plan a ring transfer in the training box.","Plane den Ringtransfer in der Trainingsbox."],[["Lower and release","Absenken und loslassen"],["Grip the ring","Ring greifen"],["Move over the empty peg","Über den freien Stift bewegen"],["Lift clear of the starting peg","Über den Startstift heben"]],[1,3,2,0],["Grip, lift, move, release.","Greifen, anheben, bewegen, loslassen."]]],
  catheter:[
  [['Which organ pumps blood?','Welches Organ pumpt Blut?'],[['Kidney','Niere'],['Heart','Herz'],['Stomach','Magen']],[1],['The heart pumps blood through the circulation.','Das Herz pumpt Blut durch den Kreislauf.']],
  [['Select two features of the training board.','Wähle zwei Merkmale des Übungsbretts.'],[['A hidden path','Ein verdeckter Weg'],['A visible tip','Eine sichtbare Spitze'],['Branching tubes','Verzweigte Schläuche'],['A ring grasper','Ein Ringgreifer']],[1,2],['The transparent branches let you follow the tip.','In den durchsichtigen Abzweigungen kannst du die Spitze verfolgen.']],
  [['Trace the route in the film, from the leg to the heart.','Verfolge den Weg im Film vom Bein bis zum Herzen.'],[['Inferior vena cava','Untere Hohlvene'],['Right atrium','Rechter Vorhof'],['Femoral vein','Oberschenkelvene'],['Pelvic veins','Beckenvenen']],[2,3,0,1],['Blood returns from the leg through the pelvic veins and inferior vena cava to the right atrium.','Das Blut fließt vom Bein über die Beckenvenen und die untere Hohlvene zum rechten Vorhof.']]],
  biopsy:[
- [['What represents tissue in our kidney model?','Was stellt das Gewebe im Nierenmodell dar?'],[['A metal ring','Ein Metallring'],['A plastic tube','Ein Kunststoffschlauch'],['Modelling clay','Knete']],[2],['The clay is the sample material.','Die Knete ist das Probenmaterial.']],
- [['Which two features can you see in the model exercise?','Was siehst du bei der Modellübung? Wähle zwei Antworten.'],[['An open kidney model','Ein offenes Nierenmodell'],['A route through a vein','Einen Weg durch eine Vene'],['A ring board','Ein Ringbrett'],['A needle aimed at clay','Eine auf Knete gerichtete Nadel']],[0,3],['The model uses a direct path to the clay.','Im Modell führt der Weg direkt zur Knete.']],
- [['Reconstruct the clay animation in order.','Ordne die Szenen der Knetanimation.'],[['The tip reaches the clay','Die Spitze erreicht die Knete'],['Yellow target identified','Gelbes Ziel erkannt'],['The sample comes out','Die Probe kommt heraus'],['Needle aligned with the target','Nadel auf das Ziel ausgerichtet']],[1,3,0,2],['The model shows the target, alignment, contact and sample.','Das Modell zeigt Ziel, Ausrichtung, Kontakt und Probe.']]],
+ [["What is tissue made of?","Woraus besteht Gewebe?"],[["Cells and their surroundings","Zellen und ihrer Umgebung"],["Several complete organs","Mehreren vollständigen Organen"],["Only water and salts","Nur Wasser und Salzen"]],[0],["An organ contains different tissues. Each tissue consists of cells and the material around them.","Ein Organ enthält verschiedene Gewebe. Jedes Gewebe besteht aus Zellen und dem Material um sie herum."],18],
+ [["Which two jobs do the kidneys do?","Welche zwei Aufgaben haben die Nieren?"],[["Store bile","Galle speichern"],["Filter blood","Blut filtern"],["Pump blood around the body","Blut durch den Körper pumpen"],["Balance water and salts","Wasser und Salze im Gleichgewicht halten"]],[1,3],["The kidneys filter blood and help balance water and salts. Many filtering structures lie in the outer cortex.","Die Nieren filtern Blut und halten Wasser und Salze im Gleichgewicht. In der äußeren Nierenrinde liegen viele Filterkörperchen."],42],
+ [["Reconstruct the clay animation in order.","Ordne die Szenen der Knetanimation."],[["The tip reaches the clay","Die Spitze erreicht die Knete"],["Yellow target identified","Gelbes Ziel erkannt"],["The sample comes out","Die Probe kommt heraus"],["Needle aligned with the target","Nadel auf das Ziel ausgerichtet"]],[1,3,0,2],["The model shows the target, alignment, contact and sample.","Das Modell zeigt Ziel, Ausrichtung, Kontakt und Probe."]]],
  'surgical-robotics':[
  [['Which body part is explored with PRECEYES?','An welchem Körperteil wird PRECEYES eingesetzt?'],[['Eye','Auge'],['Knee','Knie'],['Stomach','Magen']],[0],['PRECEYES helps with precise eye movements of the instrument.','PRECEYES unterstützt präzise Instrumentenbewegungen am Auge.']],
  [['Choose two systems from the eye section.','Wähle zwei Systeme aus dem Augenbereich.'],[['MONARCH','MONARCH'],['PRECEYES','PRECEYES'],['Mako','Mako'],['OctoMag','OctoMag']],[1,3],['The eye section features PRECEYES, Steady Hand and OctoMag.','Zum Augenbereich gehören PRECEYES, Steady Hand und OctoMag.']],
@@ -59,39 +59,17 @@ window.Expedition=(()=>{
    memory[key]=v;
    try{localStorage.setItem(prefix+key,JSON.stringify(v))}catch{temporary=true}
  }
- // Keep the original three model questions at their saved indices.
- questionBank.laparoscopy.push(
-   [['Which part of the intestine frames the loops of the small intestine in the video?','Welcher Darmabschnitt umgibt im Video die Schlingen des Dünndarms?'],
-    [['The duodenum','Der Zwölffingerdarm'],['The large intestine','Der Dickdarm'],['The jejunum','Der Leerdarm']],[1],
-    ['The large intestine forms a frame around the loops of the small intestine.','Der Dickdarm bildet einen Rahmen um die Schlingen des Dünndarms.'],21],
-   [['Which two organs does the video show in the upper abdomen?','Welche zwei Organe zeigt das Video im Oberbauch?'],
-    [['Liver','Leber'],['Bladder','Harnblase'],['Stomach','Magen'],['Heart','Herz']],[0,2],
-    ['The liver and stomach lie in the upper abdomen, above most of the intestinal loops.','Leber und Magen liegen im Oberbauch, oberhalb der meisten Darmschlingen.'],17],
-   [['Which two statements about the abdominal wall are true?','Welche zwei Aussagen über die Bauchdecke stimmen?'],
-    [['It forms the inner lining of the stomach.','Sie kleidet den Magen von innen aus.'],['It protects the abdominal organs.','Sie schützt die Bauchorgane.'],['It shrinks when carbon dioxide enters the abdomen.','Sie schrumpft, wenn Kohlendioxid in den Bauchraum gelangt.'],['Carbon dioxide in the abdomen can lift it away from the organs.','Kohlendioxid im Bauchraum kann sie von den Organen abheben.']],[1,3],
-    ['The abdominal wall protects the organs. Gas in the abdominal cavity lifts this wall, leaving room for the camera and instruments.','Die Bauchdecke schützt die Organe. Gas im Bauchraum hebt die Bauchdecke an. So entsteht Platz für Kamera und Instrumente.'],26]
- );
- questionBank.biopsy.push(
-   [['What is tissue made of?','Woraus besteht Gewebe?'],
-    [['Cells and their surroundings','Zellen und ihrer Umgebung'],['Several complete organs','Mehreren vollständigen Organen'],['Only water and salts','Nur Wasser und Salzen']],[0],
-    ['An organ contains different tissues. Each tissue consists of cells and the material around them.','Ein Organ enthält verschiedene Gewebe. Jedes Gewebe besteht aus Zellen und dem Material um sie herum.'],18],
-   [['Which two jobs do the kidneys do?','Welche zwei Aufgaben haben die Nieren?'],
-    [['Store bile','Galle speichern'],['Filter blood','Blut filtern'],['Pump blood around the body','Blut durch den Körper pumpen'],['Balance water and salts','Wasser und Salze im Gleichgewicht halten']],[1,3],
-    ['The kidneys filter blood and help balance water and salts. Many filtering structures lie in the outer cortex.','Die Nieren filtern Blut und halten Wasser und Salze im Gleichgewicht. In der äußeren Nierenrinde liegen viele Filterkörperchen.'],42],
-   [['How do specialists use tissue to investigate a change in the kidney? Put the steps in order.','Wie untersuchen Fachleute eine Veränderung der Niere anhand einer Gewebeprobe? Ordne die Schritte.'],
-    [['Look for changes such as scarring.','Nach Veränderungen wie Vernarbungen suchen.'],['Prepare the sample in the laboratory.','Die Probe im Labor vorbereiten.'],['Compare the findings with other test results.','Den Befund mit weiteren Untersuchungsergebnissen vergleichen.'],['Examine cells and tissue under the microscope.','Zellen und Gewebe unter dem Mikroskop betrachten.']],[1,3,0,2],
-    ['A microscope reveals fine tissue structures. Specialists look for signs such as inflammation or scarring and interpret them alongside other findings.','Unter dem Mikroskop werden feine Gewebestrukturen sichtbar. Fachleute achten auf Entzündungen oder Narben und berücksichtigen weitere Befunde.'],78]
- );
+ // Match retained questions to the slots used by existing passports.
+ const slots={laparoscopy:[3,5,2],biopsy:[3,4,2]};
  const total=id=>questionBank[id].length;
- const order=id=>total(id)===6?[3,0,4,1,5,2]:[0,1,2];
  const done=id=>{
    const saved=read('passport')[id]||[];
-   return questionBank[id].map((_,i)=>!!saved[i]);
+   return questionBank[id].map((_,i)=>!!saved[slots[id]?.[i]??i]);
  };
- const remaining=id=>{const solved=done(id);return order(id).find(i=>!solved[i])??-1};
+ const remaining=id=>done(id).findIndex(v=>!v);
  const hasBadge=id=>{
    const saved=read('passport')[id]||[];
-   return saved.length>=3&&saved.every(Boolean)||!!read('priorBadges')[id];
+   return done(id).every(Boolean)||(saved.length===3&&saved.every(Boolean))||!!read('priorBadges')[id];
  };
  const count=id=>done(id).filter(Boolean).length;
  const earned=()=>ids.filter(id=>hasBadge(id)).length;
@@ -115,31 +93,17 @@ window.Expedition=(()=>{
  }
  function missions(id){
    const section=make('section','xp-missions');
-   let level=remaining(id)<0?order(id)[0]:remaining(id),selected=[],finished=false;
+   let level=Math.max(0,remaining(id)),selected=[],finished=false;
    const render=()=>{
      const [prompt,options,solution,reason,time]=questionBank[id][level];
-     const difficulty=level%3,offset=level-difficulty;
      const mode=solution.length===1?0:solution.length===2?1:2;
      const choose=index=>{level=index;selected=[];finished=false;render()};
      section.innerHTML='<div class="xp-head"><div><div class="eyebrow">'+T('Robotics Passport','Robotik-Pass')+'</div><h2>'+T('Station missions','Stationsmissionen')+'</h2></div><div class="xp-count">'+stamp(id)+count(id)+' / '+total(id)+'</div></div><div class="xp-tabs"></div><div class="xp-task"><div><h3></h3><p></p></div><div class="xp-choices"></div></div><div class="xp-result" role="status"></div><div class="xp-row"></div>';
      const get=s=>section.querySelector(s),result=get('.xp-result');
      const tabs=get('.xp-tabs'),solved=done(id);
-     if(total(id)>3){
-       const topics=make('div','xp-tabs xp-topics');
-       tabs.before(topics);
-       for(const [start,label] of [[3,T('Biology','Biologie')],[0,T('Model','Modell')]]){
-         const progress=solved.slice(start,start+3).filter(Boolean).length;
-         const b=btn(label+' · '+progress+'/3',()=>{
-           choose(start+difficulty);
-           get('.xp-topics [aria-pressed=true]').focus({preventScroll:true})
-         });
-         b.setAttribute('aria-pressed',start===offset);
-         topics.append(b);
-       }
-     }
      levels().forEach((l,i)=>{
-       const b=btn(l,()=>{choose(offset+i);get('.xp-levels [aria-pressed=true]').focus({preventScroll:true})},solved[offset+i]?'tick':'');
-       b.setAttribute('aria-pressed',i===difficulty);tabs.append(b)
+       const b=btn(l,()=>{choose(i);get('.xp-levels [aria-pressed=true]').focus({preventScroll:true})},solved[i]?'tick':'');
+       b.setAttribute('aria-pressed',i===level);tabs.append(b)
      });
      tabs.classList.add('xp-levels');
      if(time!=null){
@@ -155,6 +119,7 @@ window.Expedition=(()=>{
          get('.xp-task p').after(replay);
        }
      }
+     if(slots[id])get('h3').before(make('div','eyebrow xp-kind',time!=null?T('Biology','Biologie'):T('Model','Modell')));
      get('h3').textContent=value(prompt);
      get('p').textContent=[T('Pick one answer.','Wähle eine Antwort.'),T('Pick two answers.','Wähle zwei Antworten.'),T('Tap the four cards in order. Tap again to undo.','Tippe alle vier Karten in der richtigen Reihenfolge an. Erneutes Tippen hebt die Auswahl auf.')][mode];
      const choices=options.map((o,i)=>{
@@ -174,8 +139,10 @@ window.Expedition=(()=>{
          selected=[];sync();return;
        }
        const badges=read('passport');
-       if(total(id)>3&&badges[id]?.length===3&&hasBadge(id))write('priorBadges',{...read('priorBadges'),[id]:true});
-       badges[id]=done(id);badges[id][level]=true;write('passport',badges);
+       if(slots[id]&&badges[id]?.length===3&&hasBadge(id))write('priorBadges',{...read('priorBadges'),[id]:true});
+       const state=Array.from({length:slots[id]?6:3},(_,i)=>!!badges[id]?.[i]);
+       state[slots[id]?.[level]??level]=true;
+       badges[id]=state;write('passport',badges);
        finished=true;refresh();render()
      },'','xp-btn xp-main');
      function sync(){
@@ -199,7 +166,7 @@ window.Expedition=(()=>{
        actions.append(make('small','',hasBadge(id)?T('Badge earned','Abzeichen erhalten'):T('Solve all missions to earn the badge.','Löse alle Missionen für dein Abzeichen.')));
      }
    };
-   render();section.redraw=()=>{selected=[];finished=false;level=remaining(id)<0?order(id)[0]:remaining(id);render()};return section;
+   render();section.redraw=()=>{selected=[];finished=false;level=Math.max(0,remaining(id));render()};return section;
  }
  let dialog;
  function show(title,wide=false){
@@ -221,7 +188,7 @@ window.Expedition=(()=>{
    root.append(make('p','',earned()===5?T('All five badges earned!','Alle fünf Abzeichen gesammelt!'):T('Complete all missions at a station to earn its badge.','Löse alle Missionen einer Station, um das Abzeichen zu erhalten.')));
    ids.forEach(id=>{
      const a=make('a','xp-route');
-     a.href=(id==='surgical-robotics'?'station-7.html?v=bio3':location.pathname.endsWith('station-7.html')?'index.html?v=bio3':'')+'#station/'+id;
+     a.href=(id==='surgical-robotics'?'station-7.html?v=three4':location.pathname.endsWith('station-7.html')?'index.html?v=three4':'')+'#station/'+id;
      a.innerHTML=stamp(id)+'<strong>'+title(id)+'</strong><span>'+count(id)+'/'+total(id)+'</span><span aria-hidden="true">→</span>';
      a.onclick=e=>{
        if(e.ctrlKey||e.metaKey||e.shiftKey)return;
@@ -373,7 +340,7 @@ window.Expedition=(()=>{
  }
  const pack='sparc-demo-offline-v1';
  const files=[
-   'index.html','station-7.html','learning-tools.js?v=lab1','learning-tools.css?v=lab1','expedition.js?v=3','expedition.css?v=3','organ-view.js?v=2',
+   'index.html','station-7.html','learning-tools.js?v=lab1','learning-tools.css?v=lab1','expedition.js?v=4','expedition.css?v=4','organ-view.js?v=2',
    'station-auth.js','station-content.json','manage.js','laparoscopy.css','laparoscopy.js?v=lab1','organ-activities.css','organ-activities.js?v=belly-1222',
    'dark-mode.css','board-guide.js?v=steps1','circulation-game.css?v=1','circulation-game.js?v=2','station-7-body.css','station-lumi-quizzes.js?v=lab1',
    ...['fau-logo.svg','sparc-logo.svg','abdomen-tiesworks-unlabelled.webp','vascular-textbook.webp','renal-biopsy.webp','station7-anatomy-quality.b64',
