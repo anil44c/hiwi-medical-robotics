@@ -376,6 +376,7 @@ window.Study = (() => {
       ['#organ-game','Organ game','Organspiel'],
       ['.detail-layout > div:first-child','Setup','Aufbau'],
       ['.detail-layout > .robot-quiz','Quiz','Quiz'],
+      ['.xp-missions','Missions','Missionen'],
       ['.study-sources','Sources','Quellen']
     ].filter(([selector])=>find(selector)).map(([selector,en,de])=>{
       const name=T(en,de);
@@ -412,6 +413,7 @@ window.Study = (() => {
       menu(false);
       if(!target)return;
       if(target.matches('details'))target.open=true;
+      if(target.matches('.xp-missions'))find('.study-sources').open=false;
       const focus=target===panel?back:target.matches('details')?target.querySelector('summary'):target.querySelector('h1,h2,h3')||target;
       if(!focus.hasAttribute('tabindex')&&focus.tagName!=='SUMMARY')focus.tabIndex=-1;
       focus.focus({preventScroll:true});
@@ -440,7 +442,9 @@ window.Study = (() => {
         if(el&&el.getBoundingClientRect().top<=edge)current=item;
       }
       const last=sections[sections.length-1];
-      if(scrollY>=end-2 || find(last.selector).getBoundingClientRect().top<innerHeight*.62)current=last;
+      const source=find(last.selector);
+      if(source.open&&(scrollY>=end-2||source.getBoundingClientRect().top<innerHeight*.62))current=last;
+      else if(scrollY>=end-2)current=sections[sections.length-2];
       if(current!==active){
         active?.link.removeAttribute('aria-current');
         active=current;
@@ -479,11 +483,13 @@ window.Study = (() => {
   function mount(panel,id){
     const video=panel.querySelector('.story-video video');
     if(video&&chapters[id])addChapters(video,id);
+    Expedition.mount(panel,id);
     panel.append(sources(id));
     magnifiers(panel);
     stationNavigation(panel);
   }
   function clear(panel){
+    Expedition.clear();
     removeNavigation?.();
     viewer?.close();
     panel.querySelectorAll('.study-motion').forEach(node=>node.motion?.stop());
