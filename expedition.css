@@ -101,3 +101,10 @@ body:has(.xp-dialog[open]){overflow:hidden}
 .xp-picker span{font-size:14px;color:var(--study-quiet);margin-left:5px;font-variant-numeric:tabular-nums}
 .xp-dialog .xp-legend button{overflow-wrap:anywhere;min-width:0}
 @media(max-width:520px){.xp-picker{grid-template-columns:42px minmax(0,1fr) 42px;gap:5px}.xp-picker span{display:none}.xp-picker select{padding:7px;font-size:14px}}
+
+.xp-missions .xp-topics{margin-bottom:12px;gap:6px}
+.xp-topics .xp-btn{font-size:14px;padding:8px 14px;border-radius:22px}
+.xp-task .xp-replay{color:var(--study-green);font-size:14px;padding:8px 12px}
+.xp-task .xp-replay:before{content:'';border-block:5px solid transparent;border-left:8px solid currentColor}
+@media(min-width:950px){.xp-missions .xp-topics,.xp-missions .xp-topics+.xp-levels{display:inline-flex;margin:0 18px 0 0}}
+@media(max-width:430px){.xp-missions .xp-tabs{gap:4px}.xp-missions .xp-tabs button{font-size:12px;gap:3px;padding:7px}.xp-levels button svg{width:13px;height:13px}}

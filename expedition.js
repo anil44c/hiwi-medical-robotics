@@ -59,10 +59,43 @@ window.Expedition=(()=>{
    memory[key]=v;
    try{localStorage.setItem(prefix+key,JSON.stringify(v))}catch{temporary=true}
  }
- const done=id=>read('passport')[id]||[false,false,false];
+ // Keep the original three model questions at their saved indices.
+ questionBank.laparoscopy.push(
+   [['Which part of the intestine frames the loops of the small intestine in the video?','Welcher Darmabschnitt umgibt im Video die Schlingen des Dünndarms?'],
+    [['The duodenum','Der Zwölffingerdarm'],['The large intestine','Der Dickdarm'],['The jejunum','Der Leerdarm']],[1],
+    ['The large intestine forms a frame around the loops of the small intestine.','Der Dickdarm bildet einen Rahmen um die Schlingen des Dünndarms.'],21],
+   [['Which two organs does the video show in the upper abdomen?','Welche zwei Organe zeigt das Video im Oberbauch?'],
+    [['Liver','Leber'],['Bladder','Harnblase'],['Stomach','Magen'],['Heart','Herz']],[0,2],
+    ['The liver and stomach lie in the upper abdomen, above most of the intestinal loops.','Leber und Magen liegen im Oberbauch, oberhalb der meisten Darmschlingen.'],17],
+   [['Which two statements about the abdominal wall are true?','Welche zwei Aussagen über die Bauchdecke stimmen?'],
+    [['It forms the inner lining of the stomach.','Sie kleidet den Magen von innen aus.'],['It protects the abdominal organs.','Sie schützt die Bauchorgane.'],['It shrinks when carbon dioxide enters the abdomen.','Sie schrumpft, wenn Kohlendioxid in den Bauchraum gelangt.'],['Carbon dioxide in the abdomen can lift it away from the organs.','Kohlendioxid im Bauchraum kann sie von den Organen abheben.']],[1,3],
+    ['The abdominal wall protects the organs. Gas in the abdominal cavity lifts this wall, leaving room for the camera and instruments.','Die Bauchdecke schützt die Organe. Gas im Bauchraum hebt die Bauchdecke an. So entsteht Platz für Kamera und Instrumente.'],26]
+ );
+ questionBank.biopsy.push(
+   [['What is tissue made of?','Woraus besteht Gewebe?'],
+    [['Cells and their surroundings','Zellen und ihrer Umgebung'],['Several complete organs','Mehreren vollständigen Organen'],['Only water and salts','Nur Wasser und Salzen']],[0],
+    ['An organ contains different tissues. Each tissue consists of cells and the material around them.','Ein Organ enthält verschiedene Gewebe. Jedes Gewebe besteht aus Zellen und dem Material um sie herum.'],18],
+   [['Which two jobs do the kidneys do?','Welche zwei Aufgaben haben die Nieren?'],
+    [['Store bile','Galle speichern'],['Filter blood','Blut filtern'],['Pump blood around the body','Blut durch den Körper pumpen'],['Balance water and salts','Wasser und Salze im Gleichgewicht halten']],[1,3],
+    ['The kidneys filter blood and help balance water and salts. Many filtering structures lie in the outer cortex.','Die Nieren filtern Blut und halten Wasser und Salze im Gleichgewicht. In der äußeren Nierenrinde liegen viele Filterkörperchen.'],42],
+   [['How do specialists use tissue to investigate a change in the kidney? Put the steps in order.','Wie untersuchen Fachleute eine Veränderung der Niere anhand einer Gewebeprobe? Ordne die Schritte.'],
+    [['Look for changes such as scarring.','Nach Veränderungen wie Vernarbungen suchen.'],['Prepare the sample in the laboratory.','Die Probe im Labor vorbereiten.'],['Compare the findings with other test results.','Den Befund mit weiteren Untersuchungsergebnissen vergleichen.'],['Examine cells and tissue under the microscope.','Zellen und Gewebe unter dem Mikroskop betrachten.']],[1,3,0,2],
+    ['A microscope reveals fine tissue structures. Specialists look for signs such as inflammation or scarring and interpret them alongside other findings.','Unter dem Mikroskop werden feine Gewebestrukturen sichtbar. Fachleute achten auf Entzündungen oder Narben und berücksichtigen weitere Befunde.'],78]
+ );
+ const total=id=>questionBank[id].length;
+ const order=id=>total(id)===6?[3,0,4,1,5,2]:[0,1,2];
+ const done=id=>{
+   const saved=read('passport')[id]||[];
+   return questionBank[id].map((_,i)=>!!saved[i]);
+ };
+ const remaining=id=>{const solved=done(id);return order(id).find(i=>!solved[i])??-1};
+ const hasBadge=id=>{
+   const saved=read('passport')[id]||[];
+   return saved.length>=3&&saved.every(Boolean)||!!read('priorBadges')[id];
+ };
  const count=id=>done(id).filter(Boolean).length;
- const earned=()=>ids.filter(id=>count(id)===3).length;
- const stamp=id=>'<span class="xp-stamp '+(count(id)===3?'earned':'')+'">'+icon(id)+'</span>';
+ const earned=()=>ids.filter(id=>hasBadge(id)).length;
+ const stamp=id=>'<span class="xp-stamp '+(hasBadge(id)?'earned':'')+'">'+icon(id)+'</span>';
  function record(id,prompt,correct,kind='quiz'){
    if(!ids.includes(id))return;
    const data=read('scores'),key=JSON.stringify([id,kind,...prompt]);
@@ -77,25 +110,56 @@ window.Expedition=(()=>{
    document.querySelectorAll('[data-xp-card]').forEach(el=>{
      const id=el.dataset.xpCard;
      el.hidden=!count(id);
-     el.textContent=count(id)===3?T('Badge earned','Abzeichen erhalten'):count(id)+'/3 '+T('missions','Missionen');
+     el.textContent=hasBadge(id)?T('Badge earned','Abzeichen erhalten'):count(id)+'/'+total(id)+' '+T('missions','Missionen');
    });
  }
  function missions(id){
    const section=make('section','xp-missions');
-   let level=Math.max(0,done(id).findIndex(v=>!v)),selected=[],finished=false;
+   let level=remaining(id)<0?order(id)[0]:remaining(id),selected=[],finished=false;
    const render=()=>{
-     const [prompt,options,solution,reason]=questionBank[id][level];
-     section.innerHTML='<div class="xp-head"><div><div class="eyebrow">'+T('Robotics Passport','Robotik-Pass')+'</div><h2>'+T('Station missions','Stationsmissionen')+'</h2></div><div class="xp-count">'+stamp(id)+count(id)+' / 3</div></div><div class="xp-tabs"></div><div class="xp-task"><div><h3></h3><p></p></div><div class="xp-choices"></div></div><div class="xp-result" role="status"></div><div class="xp-row"></div>';
+     const [prompt,options,solution,reason,time]=questionBank[id][level];
+     const difficulty=level%3,offset=level-difficulty;
+     const mode=solution.length===1?0:solution.length===2?1:2;
+     const choose=index=>{level=index;selected=[];finished=false;render()};
+     section.innerHTML='<div class="xp-head"><div><div class="eyebrow">'+T('Robotics Passport','Robotik-Pass')+'</div><h2>'+T('Station missions','Stationsmissionen')+'</h2></div><div class="xp-count">'+stamp(id)+count(id)+' / '+total(id)+'</div></div><div class="xp-tabs"></div><div class="xp-task"><div><h3></h3><p></p></div><div class="xp-choices"></div></div><div class="xp-result" role="status"></div><div class="xp-row"></div>';
      const get=s=>section.querySelector(s),result=get('.xp-result');
+     const tabs=get('.xp-tabs'),solved=done(id);
+     if(total(id)>3){
+       const topics=make('div','xp-tabs xp-topics');
+       tabs.before(topics);
+       for(const [start,label] of [[3,T('Biology','Biologie')],[0,T('Model','Modell')]]){
+         const progress=solved.slice(start,start+3).filter(Boolean).length;
+         const b=btn(label+' · '+progress+'/3',()=>{
+           choose(start+difficulty);
+           get('.xp-topics [aria-pressed=true]').focus({preventScroll:true})
+         });
+         b.setAttribute('aria-pressed',start===offset);
+         topics.append(b);
+       }
+     }
      levels().forEach((l,i)=>{
-       const b=btn(l,()=>{level=i;selected=[];finished=false;render();section.querySelector('[aria-pressed=true]').focus({preventScroll:true})},done(id)[i]?'tick':'');
-       b.setAttribute('aria-pressed',i===level);get('.xp-tabs').append(b)
+       const b=btn(l,()=>{choose(offset+i);get('.xp-levels [aria-pressed=true]').focus({preventScroll:true})},solved[offset+i]?'tick':'');
+       b.setAttribute('aria-pressed',i===difficulty);tabs.append(b)
      });
+     tabs.classList.add('xp-levels');
+     if(time!=null){
+       const video=document.querySelector('#detail video');
+       if(video){
+         const stamp=Math.floor(time/60)+':'+String(time%60).padStart(2,'0');
+         const replay=btn(T('Watch in video','Im Video ansehen')+' · '+stamp,()=>{
+           video.currentTime=time;
+           video.play().catch(()=>{});
+           video.scrollIntoView({block:'center'});
+           video.focus({preventScroll:true})
+         },'','xp-btn xp-replay');
+         get('.xp-task p').after(replay);
+       }
+     }
      get('h3').textContent=value(prompt);
-     get('p').textContent=[T('Pick one answer.','Wähle eine Antwort.'),T('Pick two answers.','Wähle zwei Antworten.'),T('Tap the four cards in order. Tap again to undo.','Tippe alle vier Karten in der richtigen Reihenfolge an. Erneutes Tippen hebt die Auswahl auf.')][level];
+     get('p').textContent=[T('Pick one answer.','Wähle eine Antwort.'),T('Pick two answers.','Wähle zwei Antworten.'),T('Tap the four cards in order. Tap again to undo.','Tippe alle vier Karten in der richtigen Reihenfolge an. Erneutes Tippen hebt die Auswahl auf.')][mode];
      const choices=options.map((o,i)=>{
        const b=btn(value(o),()=>{
-         if(level===0)selected=[i];
+         if(mode===0)selected=[i];
          else if(selected.includes(i))selected=selected.filter(j=>j!==i);
          else if(selected.length<solution.length)selected.push(i);
          result.textContent='';sync();
@@ -103,19 +167,21 @@ window.Expedition=(()=>{
        b.prepend(make('span','xp-choice'));get('.xp-choices').append(b);return b
      });
      const check=btn(T('Check answer','Antwort prüfen'),()=>{
-       const right=level===2?selected.every((v,i)=>v===solution[i]):solution.every(i=>selected.includes(i));
+       const right=mode===2?selected.every((v,i)=>v===solution[i]):solution.every(i=>selected.includes(i));
        record(id,prompt,right,'mission');
        if(!right){
-         result.textContent=T('Try again. ','Versuche es noch einmal. ')+(level===2?T('Start with ','Beginne mit „')+value(options[solution[0]])+T('.','“.'):value(reason));
+         result.textContent=T('Try again. ','Versuche es noch einmal. ')+(mode===2?T('Start with ','Beginne mit „')+value(options[solution[0]])+T('.','“.'):value(reason));
          selected=[];sync();return;
        }
-       const badges=read('passport');badges[id]=done(id);badges[id][level]=true;write('passport',badges);
+       const badges=read('passport');
+       if(total(id)>3&&badges[id]?.length===3&&hasBadge(id))write('priorBadges',{...read('priorBadges'),[id]:true});
+       badges[id]=done(id);badges[id][level]=true;write('passport',badges);
        finished=true;refresh();render()
      },'','xp-btn xp-main');
      function sync(){
        choices.forEach((b,i)=>{
          const n=selected.indexOf(i);b.setAttribute('aria-pressed',n>=0);b.disabled=finished;
-         b.firstChild.textContent=n<0?'':level===2?n+1:'✓'
+         b.firstChild.textContent=n<0?'':mode===2?n+1:'✓'
        });
        check.disabled=selected.length!==solution.length
      }
@@ -123,17 +189,17 @@ window.Expedition=(()=>{
      const actions=get('.xp-row');
      if(finished){
        result.textContent=T('Correct! ','Richtig! ')+value(reason);
-       const next=done(id).findIndex(v=>!v);
+       const next=remaining(id);
        if(next<0)actions.append(btn(T('Badge earned · Open passport','Abzeichen erhalten · Pass öffnen'),passport,'pass','xp-btn xp-main'));
-       else actions.append(btn(T('Next mission','Nächste Mission'),()=>{level=next;selected=[];finished=false;render()},'','xp-btn xp-main'));
+       else actions.append(btn(T('Next mission','Nächste Mission'),()=>{choose(next);get('h3').tabIndex=-1;get('h3').focus({preventScroll:true});if(section.getBoundingClientRect().top<80)section.scrollIntoView({block:'start'})},'','xp-btn xp-main'));
        actions.append(btn(T('Try again','Wiederholen'),()=>{selected=[];finished=false;render()}));
        actions.firstChild.focus({preventScroll:true});
      }else{
        actions.append(check,btn(T('View passport','Pass ansehen'),passport,'pass'));
-       actions.append(make('small','',count(id)===3?T('All three complete','Alle drei geschafft'):T('Solve all three to earn the badge.','Löse alle drei Aufgaben für dein Abzeichen.')));
+       actions.append(make('small','',hasBadge(id)?T('Badge earned','Abzeichen erhalten'):T('Solve all missions to earn the badge.','Löse alle Missionen für dein Abzeichen.')));
      }
    };
-   render();section.redraw=()=>{selected=[];finished=false;level=Math.max(0,done(id).findIndex(v=>!v));render()};return section;
+   render();section.redraw=()=>{selected=[];finished=false;level=remaining(id)<0?order(id)[0]:remaining(id);render()};return section;
  }
  let dialog;
  function show(title,wide=false){
@@ -152,11 +218,11 @@ window.Expedition=(()=>{
  }
  function passport(){
    const root=show(T('Robotics Passport','Robotik-Pass'));
-   root.append(make('p','',earned()===5?T('All five badges earned!','Alle fünf Abzeichen gesammelt!'):T('Complete all three missions at each station to earn its badge.','Löse alle drei Missionen pro Station, um das Abzeichen zu erhalten.')));
+   root.append(make('p','',earned()===5?T('All five badges earned!','Alle fünf Abzeichen gesammelt!'):T('Complete all missions at a station to earn its badge.','Löse alle Missionen einer Station, um das Abzeichen zu erhalten.')));
    ids.forEach(id=>{
      const a=make('a','xp-route');
-     a.href=(id==='surgical-robotics'?'station-7.html?v=atlas2':location.pathname.endsWith('station-7.html')?'index.html?v=atlas2':'')+'#station/'+id;
-     a.innerHTML=stamp(id)+'<strong>'+title(id)+'</strong><span>'+count(id)+'/3</span><span aria-hidden="true">→</span>';
+     a.href=(id==='surgical-robotics'?'station-7.html?v=bio3':location.pathname.endsWith('station-7.html')?'index.html?v=bio3':'')+'#station/'+id;
+     a.innerHTML=stamp(id)+'<strong>'+title(id)+'</strong><span>'+count(id)+'/'+total(id)+'</span><span aria-hidden="true">→</span>';
      a.onclick=e=>{
        if(e.ctrlKey||e.metaKey||e.shiftKey)return;
        e.preventDefault();dialog.close();
@@ -173,7 +239,7 @@ window.Expedition=(()=>{
    root.append(make('p','xp-note',temporary?T('Storage unavailable. Progress is temporary.','Speicher nicht verfügbar. Fortschritt ist temporär.'):T('Progress stays in this browser. Choose a station to jump to its missions.','Fortschritt bleibt in diesem Browser. Wähle eine Station, um zu ihren Missionen zu springen.')));
    root.append(btn(T('Start a new passport','Neuen Pass starten'),()=>{
      if(!confirm(T('Clear the badges and mission progress on this device?','Abzeichen und Missionen auf diesem Gerät zurücksetzen?')))return;
-     write('passport',{});refresh();document.querySelector('.xp-missions')?.redraw();passport()
+     write('passport',{});write('priorBadges',{});refresh();document.querySelector('.xp-missions')?.redraw();passport()
    }));
  }
  function teacher(){
@@ -307,7 +373,7 @@ window.Expedition=(()=>{
  }
  const pack='sparc-demo-offline-v1';
  const files=[
-   'index.html','station-7.html','learning-tools.js?v=lab1','learning-tools.css?v=lab1','expedition.js?v=2','expedition.css?v=2','organ-view.js?v=2',
+   'index.html','station-7.html','learning-tools.js?v=lab1','learning-tools.css?v=lab1','expedition.js?v=3','expedition.css?v=3','organ-view.js?v=2',
    'station-auth.js','station-content.json','manage.js','laparoscopy.css','laparoscopy.js?v=lab1','organ-activities.css','organ-activities.js?v=belly-1222',
    'dark-mode.css','board-guide.js?v=steps1','circulation-game.css?v=1','circulation-game.js?v=2','station-7-body.css','station-lumi-quizzes.js?v=lab1',
    ...['fau-logo.svg','sparc-logo.svg','abdomen-tiesworks-unlabelled.webp','vascular-textbook.webp','renal-biopsy.webp','station7-anatomy-quality.b64',
