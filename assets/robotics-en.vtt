@@ -1,174 +1,103 @@
 WEBVTT
 
-00:00:00.440 --> 00:00:01.940
+00:00:00.350 --> 00:00:01.973
 What is robotics?
 
-00:00:02.120 --> 00:00:05.570
-What do a robot vacuum and
-a surgical arm have in common?
+00:00:02.008 --> 00:00:06.600
+How does this robot find its way
+through a hospital on its own?
 
-00:00:05.780 --> 00:00:08.920
-People design, build
-and program both of them.
+00:00:07.078 --> 00:00:11.423
+In robotics, we design, build
+and program robots.
 
-00:00:09.040 --> 00:00:10.360
-That's robotics!
+00:00:11.458 --> 00:00:16.000
+Lumi’s sensors, computer and motors
+work together.
 
-00:00:10.470 --> 00:00:11.390
-At home.
+00:00:16.804 --> 00:00:20.095
+Today, Lumi needs to take
+three blood samples to the lab.
 
-00:00:11.440 --> 00:00:12.990
-Ever seen a robot vacuum?
+00:00:20.252 --> 00:00:21.929
+The destination is set.
 
-00:00:13.020 --> 00:00:16.810
-It uses sensors to find its way
-around the furniture while it cleans.
+00:00:21.964 --> 00:00:24.870
+Lumi plans the route there.
 
-00:00:16.960 --> 00:00:17.990
-In a factory.
+00:00:25.128 --> 00:00:27.278
+Oh, there’s a cart in the way!
 
-00:00:18.040 --> 00:00:19.420
-Look at that arm!
+00:00:27.483 --> 00:00:28.783
+Lumi stops.
 
-00:00:19.490 --> 00:00:22.400
-It can pick up a part and put it
-down in the same spot,
+00:00:29.079 --> 00:00:31.615
+But how did Lumi notice the cart?
 
-00:00:22.440 --> 00:00:23.970
-again and again.
+00:00:32.082 --> 00:00:33.663
+Look right at the top.
 
-00:00:24.090 --> 00:00:25.180
-In space.
+00:00:33.718 --> 00:00:36.491
+The sensor sends out pulses of light.
 
-00:00:25.210 --> 00:00:26.230
-And this rover?
+00:00:36.536 --> 00:00:38.643
+The cart reflects some light back.
 
-00:00:26.250 --> 00:00:28.360
-Its cameras let us explore
-places in space
+00:00:38.678 --> 00:00:41.902
+Lumi uses that travel time
+to work out the distance.
 
-00:00:28.360 --> 00:00:30.500
-that are hard for people to reach.
+00:00:42.305 --> 00:00:44.934
+The map shows you
+where the cart is.
 
-00:00:30.690 --> 00:00:32.480 line:35%
-What are medical robots?
+00:00:45.569 --> 00:00:47.689
+The direct route is blocked.
 
-00:00:32.560 --> 00:00:35.680 line:35%
-Now imagine a robot built
-to help take care of someone.
+00:00:48.322 --> 00:00:52.275
+Lumi’s computer finds a clear route
+through the corridor at the top.
 
-00:00:35.760 --> 00:00:37.390 line:35%
-That's a medical robot.
+00:00:53.042 --> 00:00:55.997
+Now the computer controls two motors.
 
-00:00:37.480 --> 00:00:39.290 line:35%
-Some help during an operation.
+00:00:56.032 --> 00:00:58.358
+One for each drive wheel.
 
-00:00:39.340 --> 00:00:41.610 line:35%
-Others help a doctor take a tiny sample
+00:00:58.606 --> 00:01:03.032
+When the right wheel turns faster
+than the left, Lumi turns left.
 
-00:00:41.610 --> 00:00:43.680 line:35%
-or help someone practice walking.
+00:01:03.401 --> 00:01:06.860
+Even on the move, Lumi keeps
+measuring distances.
 
-00:00:43.790 --> 00:00:45.990 line:0 position:97% align:end size:43%
-Why use a robot
-in an operation?
+00:01:07.217 --> 00:01:09.650
+Do the measurements match
+the planned route?
 
-00:00:46.020 --> 00:00:48.040 line:1 position:97% align:end size:43%
-Imagine trying to move
-a tiny tool
+00:01:10.294 --> 00:01:12.112
+If Lumi goes off course,
 
-00:00:48.040 --> 00:00:49.760 line:1 position:97% align:end size:43%
-when there's hardly any room.
+00:01:12.147 --> 00:01:14.748
+the computer adjusts the wheel speeds.
 
-00:00:49.860 --> 00:00:52.560 line:1 position:97% align:end size:43%
-During some operations,
-the surgeon moves controls
+00:01:15.944 --> 00:01:17.611
+There’s the lab door!
 
-00:00:52.560 --> 00:00:54.590 line:1 position:97% align:end size:43%
-and the robot moves
-the instruments.
+00:01:19.238 --> 00:01:21.666
+All three samples have arrived.
 
-00:00:54.660 --> 00:00:56.530 line:1 position:97% align:end size:43%
-That helps the surgeon
-guide the tools
+00:01:23.164 --> 00:01:26.883
+Sense, decide, act.
 
-00:00:56.530 --> 00:00:58.620 line:1 position:97% align:end size:43%
-very precisely
-in a tight space.
+00:01:27.218 --> 00:01:29.763
+Lumi repeats this cycle
+over and over.
 
-00:00:58.690 --> 00:01:00.510 line:1 position:97% align:end size:43%
-The surgeon decides
-where they go.
+00:01:30.028 --> 00:01:30.728
+What about you?
 
-00:01:00.630 --> 00:01:02.780 line:1 position:97% align:end size:43%
-How can a robot help
-take a sample?
-
-00:01:02.840 --> 00:01:05.120 line:1 position:97% align:end size:48%
-Sometimes, a doctor needs
-a tiny bit of tissue
-
-00:01:05.120 --> 00:01:06.750 line:1 position:97% align:end size:48%
-to find out what's wrong.
-
-00:01:06.790 --> 00:01:08.330 line:1 position:97% align:end size:48%
-That's called a biopsy.
-
-00:01:08.400 --> 00:01:11.240 line:1 position:97% align:end size:48%
-A scan shows the spot
-the doctor wants to reach.
-
-00:01:11.300 --> 00:01:13.180 line:1 position:97% align:end size:48%
-A robot can help
-line up the needle
-
-00:01:13.180 --> 00:01:14.920 line:1 position:97% align:end size:48%
-so it points toward that spot.
-
-00:01:15.130 --> 00:01:17.320 line:1 position:97% align:end size:48%
-Why use a robot
-during recovery?
-
-00:01:17.410 --> 00:01:20.610 line:1 position:97% align:end size:53%
-Now, imagine taking your first
-few steps after an injury.
-
-00:01:20.700 --> 00:01:23.990 line:1 position:97% align:end size:53%
-Some walking robots use a harness
-to hold up part of your weight.
-
-00:01:24.150 --> 00:01:27.280 line:1 position:97% align:end size:53%
-That way, you can practice taking
-steps with extra support.
-
-00:01:27.370 --> 00:01:29.730 line:1 position:97% align:end size:53%
-A therapist can adjust
-how much help you get.
-
-00:01:29.960 --> 00:01:32.150 line:1 position:97% align:end size:53%
-What makes a medical robot different?
-
-00:01:32.200 --> 00:01:34.390 line:1 position:97% align:end size:53%
-A factory robot and a medical robot
-
-00:01:34.390 --> 00:01:37.690 line:21%
-can both use sensors, motors, and computer programs.
-
-00:01:37.730 --> 00:01:39.800 line:21%
-The difference is what they're built to do.
-
-00:01:39.870 --> 00:01:41.790 line:21%
-The factory arm moves parts.
-
-00:01:41.820 --> 00:01:44.500 line:21%
-A medical robot is built around a patient's needs
-
-00:01:44.500 --> 00:01:46.300 line:21%
-and the healthcare team's task.
-
-00:01:46.320 --> 00:01:48.780 line:21%
-So ask yourself, who's using this robot,
-
-00:01:48.890 --> 00:01:50.810 line:21%
-and what does it help them do?
+00:01:30.763 --> 00:01:33.780
+What job would you give your robot?
 

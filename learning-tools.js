@@ -38,9 +38,11 @@ window.Study = (() => {
   }
   const chapters = {
     robotics:[
-      [0,'What is robotics?','Was ist Robotik?'],[10.45,'At home','Zu Hause'],[16.94,'In a factory','In der Fabrik'],
-      [24.06,'In space','Im Weltraum'],[30.65,'Medical robots','Medizinroboter'],[43.75,'Surgery','Operationen'],
-      [60.59,'Biopsy','Biopsie'],[75.09,'Rehabilitation','Rehabilitation'],[89.92,'Comparing robots','Roboter im Vergleich']
+      [0,'What is robotics?','Was ist Robotik?'],[7,'Inside Lumi','Ein Blick ins Innere'],
+      [16,'The mission','Der Auftrag'],[25,'An obstacle','Ein Hindernis'],
+      [32,'Measuring distance','Abstand messen'],[42,'A new route','Ein neuer Weg'],
+      [53,'Steering','Lenken mit zwei Rädern'],[63,'Staying on track','Auf Kurs bleiben'],
+      [75,'At the lab','Am Labor'],[83,'Your turn','Jetzt bist du dran']
     ],
     laparoscopy:[[0,'Small openings','Kleine Zugänge'],[17.47,'Abdominal organs','Bauchorgane'],[34.27,'Working space','Arbeitsraum'],[53.53,'Camera view','Kamerabild'],[72.64,'Pivot point','Drehpunkt'],[89.3,'Training box','Trainingsbox'],[93.74,'Ring transfer','Ringtransfer']],
     catheter:[[0,'Circulation','Blutkreislauf'],[13.8,'Blood vessels','Blutgefäße'],[31.71,'Inside a vessel','Im Blutgefäß'],[39.7,'Catheter motion','Katheterbewegung'],[49,'Path to the heart','Weg zum Herzen'],[69.6,'Right atrium','Rechter Vorhof'],[82.06,'Training model','Übungsmodell'],[90.75,'The target','Das Ziel']],
