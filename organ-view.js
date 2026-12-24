@@ -1,5 +1,5 @@
-/* Parametric teaching models. Mesh generation and depth-buffered rendering are
-   local, so the viewer also runs without a GPU, CDN or network connection. */
+/* Attributed reference surfaces and separate parametric teaching diagrams.
+   The depth-buffered viewer runs locally, including offline after saving a copy. */
 window.OrganView=(()=>{
  const {sin,cos,PI,exp,max,min,hypot}=Math, TAU=2*PI;
  const clamp=(n,a,b)=>max(a,min(b,n));
@@ -112,7 +112,73 @@ window.OrganView=(()=>{
   [61,'#f1bb6a','Optic nerve','Sehnerv','Carries visual signals towards the brain.','Überträgt Sehsignale zum Gehirn.'],
   [62,'#a3d8e6','Cornea','Hornhaut','The clear front of the eye bends incoming light.','Die durchsichtige Vorderseite des Auges bricht einfallendes Licht.']
  ]);
+ // Atlas meshes are derived from BodyParts3D and HuBMAP, see the per-organ credit in the viewer.
+ const sources={
+   lungs:['Lung','1.2',2022,'787.FWXN.723'],brain:['Brain','1.3',2023,'929.XKCL.339'],
+   liver:['Liver','1.2',2024,'896.WMSL.867'],small:['Small Intestine','1.2',2024,'789.XTDK.794'],
+   large:['Large Intestine','1.3',2024,'487.ZKSN.693'],pancreas:['Pancreas','1.3',2024,'396.QWWJ.639'],
+   kidney:['Kidney, Male, Right','1.3',2024,'364.QTSC.334']
+ };
+ const parts=new Map(Object.values(text).flatMap(rows=>rows.slice(1).map(row=>[row[0],row])));
+ for(const [id,col,...labels] of [
+   [65,'#d95140','Ascending aorta','Aufsteigende Aorta','Blood from the left ventricle enters this first part of the aorta.','Blut aus der linken Herzkammer fließt in diesen ersten Teil der Aorta.'],
+   [66,'#b43339','Aortic arch','Aortenbogen','The arch curves backwards and to the left above the heart.','Der Bogen zieht über dem Herzen nach hinten und links.'],
+   [67,'#d26b55','Descending aorta','Absteigende Aorta','Carries blood down through the chest towards the abdomen.','Leitet Blut durch den Brustkorb in Richtung Bauch.'],
+   [68,'#ed9071','Arterial branches','Arterienäste','These branches supply the head, neck and arms.','Diese Äste versorgen Kopf, Hals und Arme.'],
+   [69,'#e78576','Pulmonary veins','Lungenvenen','Return oxygen-rich blood from the lungs to the left atrium.','Führen sauerstoffreiches Blut aus der Lunge zum linken Vorhof.'],
+   [70,'#91405d','Spleen','Milz','Filters blood, removes old red blood cells and supports the immune response.','Filtert Blut, entfernt alte rote Blutkörperchen und unterstützt die Immunabwehr.'],
+   [71,'#e8ae63','Renal hilum','Nierenhilus','Vessels and the renal pelvis pass through this opening on the inner side of the kidney.','An dieser Stelle der Niereninnenseite verlaufen Blutgefäße und Nierenbecken.'],
+   [72,'#a8433c','Right liver segments','Rechte Lebersegmente','The larger functional division. Liver cells process nutrients and make bile.','Der größere funktionelle Anteil. Leberzellen verarbeiten Nährstoffe und bilden Galle.'],
+   [73,'#c86550','Left liver segments','Linke Lebersegmente','These segments extend towards the stomach and help store energy as glycogen.','Diese Segmente reichen zum Magen und speichern Energie als Glykogen.'],
+   [74,'#873038','Caudate lobe','Schwanzlappen','A small lobe on the back of the liver, near the inferior vena cava.','Ein kleiner Lappen an der Rückseite der Leber nahe der unteren Hohlvene.'],
+   [75,'#df8a66','Quadrate lobe','Quadratischer Lappen','On the underside of the liver beside the gallbladder bed.','Liegt an der Unterseite der Leber neben dem Gallenblasenbett.'],
+   [76,'#eab485','Falciform ligament','Sichelband','A fold of the peritoneum connects the liver to the front abdominal wall and diaphragm.','Eine Bauchfellfalte verbindet die Leber mit der vorderen Bauchwand und dem Zwerchfell.'],
+   [78,'#ac4336','Liver capsule','Leberkapsel','A layer of connective tissue covers most of the liver.','Eine Bindegewebsschicht umgibt einen Großteil der Leber.'],
+   [77,'#bc594b','Appendix','Wurmfortsatz','A narrow pouch attached to the caecum. Its wall contains immune tissue.','Ein schmaler Fortsatz des Blinddarms. Seine Wand enthält lymphatisches Gewebe.']
+ ]){
+   palette[id]=col;parts.set(id,[id,...labels]);
+ }
+ const layers={
+   heart:[[15,20,21,22,63,69],[16,17,18,19,20,21,22,69]],
+   lungs:[[23,24,25,26],[25,26]],
+   kidney:[[0,71],[1,2]],
+   liver:[[78,76],[72,73,74,75]],
+   eye:[[57,58,61,62,59],[58,59,60,61]]
+ };
  const rgb=palette.map(x=>[1,3,5].map(i=>parseInt(x.slice(i,i+2),16)));
+ const views={brain:[-1.18,.03],pancreas:[-.18,-.34],heart:[-.2,.04],eye:[-.57,.04],liver:[-.15,-.17],spleen:[.27,-.28],kidney:[-.48,.02],gallbladder:[.55,0],artery:[-.6,.07]};
+ const assets=new Map();
+ async function atlas(type){
+   if(assets.has(type))return assets.get(type);
+   const res=await fetch('atlas/'+type+'.bin');
+   if(!res.ok)throw Error('Atlas '+res.status);
+   const data=await res.arrayBuffer(),dv=new DataView(data);
+   if(dv.getUint32(0)!==0x414e3031)throw Error('Atlas data');
+   const points=[],faces=[],ids=new Set();
+   let offset=4;
+   while(offset<data.byteLength){
+     const id=dv.getUint16(offset,true),n=dv.getUint16(offset+2,true),m=dv.getUint32(offset+4,true);
+     offset+=8;ids.add(id);
+     const start=points.length,xyz=new Int16Array(data,offset,n*3);offset+=n*6;
+     for(let i=0;i<xyz.length;i+=3)points.push([xyz[i]/300,xyz[i+1]/300,xyz[i+2]/300,id,1,0,0,0]);
+     const tri=new Uint16Array(data,offset,m*3);offset+=m*6;
+     for(let i=0;i<tri.length;i+=3){
+       const a=start+tri[i],b=start+tri[i+1],c=start+tri[i+2];faces.push(a,b,c);
+       const p=points[a],q=points[b],r=points[c];
+       const u=q[0]-p[0],v=q[1]-p[1],w=q[2]-p[2],x=r[0]-p[0],y=r[1]-p[1],z=r[2]-p[2];
+       const nx=v*z-w*y,ny=w*x-u*z,nz=u*y-v*x;
+       const inv=1/Math.sqrt(hypot(nx,ny,nz)||1);
+       for(const t of [p,q,r]){t[5]+=nx*inv;t[6]+=ny*inv;t[7]+=nz*inv}
+     }
+     for(let i=start;i<points.length;i++){
+       const p=points[i],len=hypot(p[5],p[6],p[7])||1;
+       p[5]/=len;p[6]/=len;p[7]/=len;
+     }
+   }
+   const model={points,faces:new Uint32Array(faces),ids:[...ids].sort((a,b)=>a-b),type};
+   if(assets.size>=3)assets.delete(assets.keys().next().value);
+   assets.set(type,model);return model
+ }
  function geometry(type,cut){
    const points=[],faces=[];
    function mesh(id,n,m,fn){
@@ -372,32 +438,64 @@ window.OrganView=(()=>{
    }
    return {points,faces};
  }
- function render(canvas,model,yaw,pitch,zoom,selected){
-   const w=canvas.width,h=canvas.height,ctx=canvas.getContext('2d'),image=ctx.createImageData(w,h);
+ function render(canvas,model,yaw,pitch,zoom,selected,quick,panX,panY,inside){
+   // During rotation keep a smaller buffer. Once still, sample above device resolution.
+   const css=canvas.getBoundingClientRect().width;
+   const ratio=clamp(window.devicePixelRatio||1,1,3);
+   const w=Math.round((quick?clamp(css*1.12,360,816):clamp(css*max(2.4,ratio*1.7),900,2328))/6)*6,h=w*5/6;
+   if(canvas.width!==w){canvas.width=w;canvas.height=h}
+   const ctx=canvas.getContext('2d'),image=ctx.createImageData(w,h);
    const pixels=image.data,depth=new Float32Array(w*h).fill(-1e5),pick=new Uint8Array(w*h).fill(255);
-   const cy=cos(yaw),sy=sin(yaw),cp=cos(pitch),sp=sin(pitch),size=min(w/250,h/245)*zoom;
-   const projected=model.points.map(([x,y,z,id,t,nx,ny,nz])=>{
-     const dx=x*cy+z*sy,dz=z*cy-x*sy;
-     const a=nx*cy+nz*sy,b=nz*cy-nx*sy,c=ny*cp-b*sp,d=b*cp+ny*sp,flip=d<0?-1:1;
-     const light=max(0,(-.43*a-.55*c+.71*d)*flip),shine=max(0,(-.25*a-.29*c+.92*d)*flip);
-     return [w/2+size*dx,h/2+size*(y*cp-dz*sp),dz*cp+y*sp,id,t*(.55+.58*light),53*shine**25]
-   });
+   const cy=cos(yaw),sy=sin(yaw),cp=cos(pitch),sp=sin(pitch);
+   const proj=model.buf??=new Float32Array(model.points.length*6);
+   let left=Infinity,top=Infinity,right=-Infinity,bottom=-Infinity;
+   for(let i=0;i<model.points.length;i++){
+     const p=model.points[i],k=i*6;
+     const x=p[0]*cy+p[2]*sy,z=p[2]*cy-p[0]*sy,y=p[1]*cp-z*sp;
+     const a=p[5]*cy+p[7]*sy,b=p[7]*cy-p[5]*sy,c=p[6]*cp-b*sp,d=b*cp+p[6]*sp,flip=d<0?-1:1;
+     const light=max(0,(-.46*a-.56*c+.69*d)*flip),shine=max(0,(-.25*a-.32*c+.91*d)*flip);
+     proj[k]=x;proj[k+1]=y;proj[k+2]=z*cp+p[1]*sp;
+     proj[k+3]=p[3];proj[k+4]=p[4]*(.53+.54*light+.085*max(0,(a+.34*c)*flip));
+     proj[k+5]=37*shine**28+24*max(0,1-Math.abs(d))**3;
+     left=min(left,x);top=min(top,y);right=max(right,x);bottom=max(bottom,y);
+   }
+   const scale=zoom*min(w*.86/(right-left),h*.88/(bottom-top));
+   const cx=w*(.5+panX)-(left+right)*scale/2,cy0=h*(.5+panY)-(top+bottom)*scale/2;
+   for(let k=0;k<proj.length;k+=6){proj[k]=proj[k]*scale+cx;proj[k+1]=proj[k+1]*scale+cy0}
    const faces=model.faces;
+   const visible=layers[model.type]?.[inside?1:0];
    for(let i=0;i<faces.length;i+=3){
-     const a=projected[faces[i]],b=projected[faces[i+1]],c=projected[faces[i+2]];
-     const u=b[0]-a[0],v=b[1]-a[1],s=c[0]-a[0],t=c[1]-a[1],d=u*t-v*s;
+     const a=faces[i]*6,b=faces[i+1]*6,c=faces[i+2]*6;
+     const x=proj[a],y=proj[a+1],u=proj[b]-x,v=proj[b+1]-y,s=proj[c]-x,t=proj[c+1]-y,d=u*t-v*s;
      if(Math.abs(d)<.00001)continue;
-     const id=a[3],base=rgb[id],dim=selected==null||id===selected?1:.6;
-     const x0=max(0,Math.ceil(min(a[0],b[0],c[0]))),x1=min(w-1,max(a[0],b[0],c[0]));
-     const y0=max(0,Math.ceil(min(a[1],b[1],c[1]))),y1=min(h-1,max(a[1],b[1],c[1]));
-     for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++){
-       const dx=x-a[0],dy=y-a[1],p=(dx*t-dy*s)/d,q=(dy*u-dx*v)/d,r=1-p-q;
+     const raw=proj[a+3],id=model.type==='liver'&&!inside&&raw!==76?78:raw,base=model.type==='eye'&&!inside&&id===59&&selected!==59?[28,39,45]:rgb[id],dim=selected==null||id===selected?1:.52;
+     if(visible&&!visible.includes(id))continue;
+     if(model.type==='eye'&&id===62&&selected!==62)continue;
+     const lift=selected===id&&model.type?500:0;
+     const x0=max(0,Math.ceil(min(x,proj[b],proj[c]))),x1=min(w-1,max(x,proj[b],proj[c]));
+     const y0=max(0,Math.ceil(min(y,proj[b+1],proj[c+1]))),y1=min(h-1,max(y,proj[b+1],proj[c+1]));
+     for(let j=y0;j<=y1;j++)for(let l=x0;l<=x1;l++){
+       const dx=l-x,dy=j-y,p=(dx*t-dy*s)/d,q=(dy*u-dx*v)/d,r=1-p-q;
        if(p<-.00001||q<-.00001||r<-.00001)continue;
-       const z=r*a[2]+p*b[2]+q*c[2],k=y*w+x;
+       const z=r*proj[a+2]+p*proj[b+2]+q*proj[c+2]+lift,k=j*w+l;
        if(z<depth[k])continue;
        depth[k]=z;pick[k]=id;
-       const illum=dim*(r*a[4]+p*b[4]+q*c[4]),spec=r*a[5]+p*b[5]+q*c[5];
+       const illum=dim*(r*proj[a+4]+p*proj[b+4]+q*proj[c+4]),spec=dim*(r*proj[a+5]+p*proj[b+5]+q*proj[c+5]);
        pixels[k*4]=base[0]*illum+spec;pixels[k*4+1]=base[1]*illum+spec;pixels[k*4+2]=base[2]*illum+spec;pixels[k*4+3]=255;
+     }
+   }
+   if(!quick){
+     // Paired depth samples darken concave folds without painting shadows on flat surfaces.
+     const r=Math.round(w*.007),f=Math.round(w*.016),steps=[r,w*r,(w+1)*r,(w-1)*r,f,w*f];
+     for(let y=f;y<h-f;y++)for(let k=y*w+f;k<(y+1)*w-f;k++){
+       if(pick[k]===255)continue;
+       let oc=0;
+       for(let j=0;j<steps.length;j++){
+         const a=depth[k+steps[j]]-depth[k],b=depth[k-steps[j]]-depth[k];
+         if(a>-30&&b>-30&&a<55&&b<55)oc+=min(1,max(0,(a+b)*.17));
+       }
+       const light=model.type==='eye'&&!inside&&pick[k]===57?1:1-.056*oc;
+       for(let j=k*4;j<k*4+3;j++)pixels[j]*=light;
      }
    }
    ctx.putImageData(image,0,0);
@@ -405,9 +503,9 @@ window.OrganView=(()=>{
  }
  function mount(box,initial,T){
    const language=T(0,1);
-   let type=initial,yaw,pitch,size,cut=true,selected=null,scene,map,frame;
+   let type=initial,yaw,pitch,size,cut=false,selected=null,scene,map,frame;
    const $=s=>box.querySelector(s);
-   box.innerHTML='<div class="xp-picker"><button data-next="-1">←</button><select></select><button data-next="1">→</button><span></span></div><div class="xp-stage"><div><div class="xp-canvas"><canvas width="840" height="700" tabindex="0"></canvas><div class="xp-angles"><button data-turn="-1">↶</button><button data-turn="1">↷</button><button data-zoom="-1">−</button><button data-zoom="1">+</button><button data-fit>'+T('Reset','Zurücksetzen')+'</button></div></div><p class="xp-note">'+T('Drag or use arrow keys to rotate. Tap a structure to identify it.','Ziehe oder nutze die Pfeiltasten zum Drehen. Tippe auf eine Struktur, um sie zu bestimmen.')+'</p></div><div><div class="xp-tabs"><button data-view="full">'+T('Outside','Außen')+'</button><button data-view="cut">'+T('Cutaway','Schnitt')+'</button></div><div class="xp-fact" role="status"></div><div class="xp-legend"></div></div></div><small>'+T('Schematic teaching models. Shapes, layers and sizes are simplified.','Schematische Lernmodelle. Formen, Schichten und Größen sind vereinfacht.')+'</small>';
+   box.innerHTML='<div class="xp-picker"><button data-next="-1">←</button><select></select><button data-next="1">→</button><span></span></div><div class="xp-stage"><div><div class="xp-canvas"><canvas width="900" height="750" tabindex="0"></canvas><div class="xp-status" role="status" hidden></div><div class="xp-angles"><button data-turn="-1">↶</button><button data-turn="1">↷</button><button data-zoom="-1">−</button><button data-zoom="1">+</button><button data-pan aria-label="'+T('Pan model','Modell verschieben')+'" title="'+T('Pan model','Modell verschieben')+'"><svg viewBox="0 0 24 24" width="18" height="18" stroke="currentColor" fill="none" stroke-width="1.8"><path d="M12 2v20M2 12h20M8 6l4-4 4 4M8 18l4 4 4-4M6 8l-4 4 4 4M18 8l4 4-4 4"/></svg></button><button data-fit>'+T('Reset','Zurücksetzen')+'</button></div></div><p class="xp-note">'+T('Drag to rotate. Use + to zoom and the four arrows to pan.','Zum Drehen ziehen. Mit + vergrößern und mit dem Pfeilkreuz verschieben.')+'</p></div><div><div class="xp-tabs"><button data-view="full">'+T('Atlas','Atlas')+'</button><button data-view="cut">'+T('Diagram','Schema')+'</button></div><div class="xp-fact" role="status"></div><div class="xp-legend"></div></div></div><small class="xp-caption"></small>';
    const canvas=$('canvas'),picker=$('.xp-picker select'),order=groups.flatMap(g=>g.slice(2));
    picker.setAttribute('aria-label',T('Select a 3D model','3D-Modell auswählen'));
    for(const [en,de,...keys] of groups){
@@ -423,42 +521,102 @@ window.OrganView=(()=>{
      b.setAttribute('aria-label',dir>0?T('Next model','Nächstes Modell'):T('Previous model','Vorheriges Modell'));
      b.onclick=()=>{type=order[(order.indexOf(type)+dir+order.length)%order.length];setup()};
    });
-   function paint(){
-     cancelAnimationFrame(frame);
-     frame=requestAnimationFrame(()=>{if(canvas.isConnected)map=render(canvas,scene,yaw,pitch,size,selected)});
+   let inside=false,timer,token=0,panX=0,panY=0,panning=false,rows=[];
+   const pan=$('[data-pan]'),panel=$('.xp-canvas'),status=$('.xp-status'),caption=$('.xp-caption');
+   function paint(moving=false){
+     cancelAnimationFrame(frame);clearTimeout(timer);
+     if(!scene)return;
+     frame=requestAnimationFrame(()=>{
+       if(!canvas.isConnected)return;
+       map=render(canvas,scene,yaw,pitch,size,selected,moving,panX,panY,inside);
+       if(moving)timer=setTimeout(()=>paint(),135)
+     });
+   }
+   const resize=new ResizeObserver(()=>paint());resize.observe(canvas);
+   box.closest('dialog')?.addEventListener('close',()=>{resize.disconnect();clearTimeout(timer);cancelAnimationFrame(frame);token++},{once:true});
+   const peel=document.createElement('button');peel.className='xp-peel';
+   peel.onclick=()=>{inside=!inside;setup(true)};
+   $('[data-view="full"]').after(peel);
+   const info=document.createElement('details');info.className='xp-credits';box.append(info);
+   function credits(){
+     info.replaceChildren();
+     const head=document.createElement('summary');head.textContent=T('Model source & licence','Modellquelle und Lizenz');info.append(head);
+     const ref=(label,url)=>{const a=document.createElement('a');a.textContent=label;a.target='_blank';a.rel='noopener noreferrer';a.href=url;info.append(a)};
+     if(sources[type]){
+       const [name,v,year,doi]=sources[type];
+       info.append('Kristen Browne & Heidi Schlehlein ('+year+'). ');
+       ref('3D Reference Organ for '+name+(type==='kidney'?'':', Male')+' v'+v,'https://doi.org/10.48539/HBM'+doi);
+       info.append('. HuBMAP Human Reference Atlas. ');
+       if(type==='brain')ref('Allen Human Reference Atlas · mirrored hemispheres','https://doi.org/10.1002/cne.24080');
+       else info.append(type==='large'?'Arie Kaufman, Stony Brook University · NLM Visible Human Male. ':'National Library of Medicine · Visible Human Male. ');
+     }else{
+       ref('BodyParts3D','https://dbarchive.biosciencedbc.jp/en/bodyparts3d/lic.html');
+       info.append(', © The Database Center for Life Science licensed under CC Attribution 4.0 International. ');
+       ref('Mesh conversion · Human-Atlas','https://github.com/slorksmo/Human-Atlas/blob/5bb5713aab18d7fe9380c3339eb09f173491ea06/public/ATTRIBUTION.md');
+     }
+     info.append(' · ');ref('CC BY 4.0','https://creativecommons.org/licenses/by/4.0/');
+     info.append(T(' · Selected structures, simplified surfaces, adjusted scale and teaching colours. The cutaway is a separate schematic illustration.',' · Ausgewählte Strukturen, vereinfachte Oberflächen, angepasster Maßstab und Lehrfarben. Die Schnittansicht ist eine separate schematische Darstellung.'));
    }
    function describe(id){
-     const part=text[type].slice(1).find(p=>p[0]===id);
+     const part=rows.find(p=>p[0]===id);
      selected=part?id:null;
      box.querySelectorAll('[data-part-id]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.partId===selected));
-     $('.xp-fact').textContent=part?part[3+language]:T('Select a colour to explore its function.','Wähle eine Farbe, um ihre Funktion zu entdecken.');
+     const fact=$('.xp-fact');
+     fact.textContent=part?part[3+language]:T('Select a structure on the model or in the list.','Wähle eine Struktur am Modell oder in der Liste.');
      if(part){
        const label=document.createElement('strong');label.textContent=part[1+language];
-       $('.xp-fact').prepend(label,document.createElement('br'));
+       fact.prepend(label,document.createElement('br'));
+       const clear=document.createElement('button');clear.className='xp-clear';clear.textContent=T('Clear selection','Auswahl aufheben');clear.onclick=()=>describe(null);fact.append(clear);
      }
-     $('.xp-stage .xp-note').hidden=!!part;
      paint();
    }
-   function reset(){yaw=type==='artery'?-.45:type==='eye'?(cut?.16:1.04):-.14;pitch=type==='artery'?-.45:-.09;size=1;describe(null)}
-   function setup(){
-     scene=geometry(type,cut);
+   function setPan(on){
+     panning=on;pan.setAttribute('aria-pressed',on);canvas.style.cursor=on?'move':'grab';
+   }
+   function reset(){
+     [yaw,pitch]=cut?(type==='artery'?[-.45,-.45]:[-.1,-.07]):(views[type]||[0,0]);
+     size=1;panX=panY=0;setPan(false);describe(null);
+   }
+   async function setup(keep=false){
+     if(keep!==true)inside=false;
+     peel.hidden=!layers[type];peel.textContent=T('Inside','Innen');
+     peel.setAttribute('aria-pressed',inside);
+     const generation=++token;
      picker.value=type;
      $('.xp-picker span').textContent=(order.indexOf(type)+1)+' / '+order.length;
      link.href='https://openstax.org/books/anatomy-and-physiology-2e/pages/'+chapter[type];
      link.textContent='OpenStax · '+text[type][0][language]+' ↗';
-     map=null;
-     box.querySelectorAll('[data-view]').forEach(b=>b.setAttribute('aria-pressed',(b.dataset.view==='cut')===cut));
-     canvas.setAttribute('aria-label',text[type][0][language]+' 3D');
+     credits();map=null;scene=null;rows=[];cancelAnimationFrame(frame);clearTimeout(timer);
+     box.querySelectorAll('[data-view]').forEach(b=>b.setAttribute('aria-pressed',!inside&&(b.dataset.view==='cut')===cut));
+     canvas.setAttribute('aria-label',text[type][0][language]+' · '+(cut?T('Illustrated section','Schematischer Schnitt'):'3D Atlas'));
      const legend=$('.xp-legend');legend.replaceChildren();
-     for(const [id,en,de] of text[type].slice(1)){
-       if((!cut&&internal.has(id))||(cut&&id===63))continue;
-       const b=document.createElement('button');b.dataset.partId=id;b.textContent=T(en,de);
-       b.style.setProperty('--swatch',palette[id]);b.onclick=()=>describe(selected===id?null:id);legend.append(b);
+     $('.xp-fact').replaceChildren();status.hidden=cut;
+     status.textContent=T('Loading model…','Modell wird geladen…');
+     canvas.getContext('2d').clearRect(0,0,canvas.width,canvas.height);
+     caption.textContent=cut?T('Schematic section. Shapes, structures and proportions are simplified.','Schematischer Schnitt. Formen, Strukturen und Proportionen sind vereinfacht.'):
+       (sources[type]?'HuBMAP Human Reference Atlas':'BodyParts3D')+' · '+T('One reference anatomy. Colours aid identification. Selecting a structure reveals it through overlying tissue.','Beispielanatomie mit Lehrfarben. Die Auswahl macht auch verdeckte Strukturen sichtbar.');
+     if(!cut&&type==='eye')caption.textContent+=T(' The clear cornea is shown when selected.',' Die durchsichtige Hornhaut wird bei Auswahl sichtbar.');
+     if(!cut&&type==='kidney'&&inside)caption.textContent+=T(' The front of the cortex is hidden to reveal the pyramids.',' Die Rinde ist vorne ausgeblendet, damit die Pyramiden sichtbar sind.');
+     try{
+       const next=cut?geometry(type,true):await atlas(type);
+       if(generation!==token||!canvas.isConnected)return;
+       scene=next;status.hidden=true;
+       rows=cut?text[type].slice(1).filter(p=>p[0]!==63):(layers[type]?.[inside?1:0]||scene.ids).map(id=>parts.get(id));
+       for(const [id,en,de] of rows){
+         const b=document.createElement('button');b.dataset.partId=id;b.textContent=T(en,de);
+         b.style.setProperty('--swatch',palette[id]);b.onclick=()=>describe(selected===id?null:id);legend.append(b);
+       }
+       if(keep===true){if(type==='kidney')yaw=inside?.28:views.kidney[0];describe(null)}else reset();
+     }catch(e){
+       if(generation!==token)return;
+       status.hidden=false;status.textContent=T('Atlas unavailable. Try again or open the schematic.','Atlas nicht verfügbar. Erneut versuchen oder das Schema öffnen.');
+       const retry=document.createElement('button');retry.textContent=T('Retry','Erneut versuchen');retry.onclick=setup;status.append(retry)
      }
-     reset();
    }
-   function turn(x,y){yaw+=x;pitch=clamp(pitch+y,-1.56,1.56);paint()}
-   function scale(dir){size=clamp(size+dir*.2,.65,1.85);paint()}
+   function turn(x,y){yaw+=x;pitch=clamp(pitch+y,-1.56,1.56);paint(true)}
+   function scale(dir){size=clamp(size+dir*.25,.75,3);if(size<=1){panX=panY=0}paint()}
+   function move(x,y){panX=clamp(panX+x,-size*.42,size*.42);panY=clamp(panY+y,-size*.42,size*.42);paint(true)}
+   pan.onclick=()=>setPan(!panning);
    box.querySelectorAll('[data-turn]').forEach(b=>{b.setAttribute('aria-label',+b.dataset.turn<0?T('Turn left','Nach links'):T('Turn right','Nach rechts'));b.onclick=()=>turn(.35*b.dataset.turn,0)});
    box.querySelectorAll('[data-zoom]').forEach(b=>{b.setAttribute('aria-label',+b.dataset.zoom<0?T('Zoom out','Verkleinern'):T('Zoom in','Vergrößern'));b.onclick=()=>scale(+b.dataset.zoom)});
    box.querySelectorAll('[data-view]').forEach(b=>b.onclick=()=>{cut=b.dataset.view==='cut';setup()});
@@ -469,19 +627,19 @@ window.OrganView=(()=>{
      if(!drag||drag.id!==e.pointerId)return;
      const dx=e.clientX-drag.x,dy=e.clientY-drag.y;
      if(!drag.moved&&hypot(dx,dy)<4)return;
-     drag={id:e.pointerId,x:e.clientX,y:e.clientY,moved:true};turn(dx/90,-dy/90);
+     drag={id:e.pointerId,x:e.clientX,y:e.clientY,moved:true};if(panning||e.shiftKey)move(dx/canvas.clientWidth,dy/canvas.clientHeight);else turn(dx/100,-dy/100);
    };
    canvas.onpointerup=e=>{
      if(drag&&!drag.moved&&map){
        const r=canvas.getBoundingClientRect();
-       describe(map[Math.floor((e.clientY-r.top)*canvas.height/r.height)*canvas.width+Math.floor((e.clientX-r.left)*canvas.width/r.width)]);
+       const id=map[Math.floor((e.clientY-r.top)*canvas.height/r.height)*canvas.width+Math.floor((e.clientX-r.left)*canvas.width/r.width)];describe(selected===id?null:id);
      }
      drag=null;
    };
    canvas.onpointercancel=canvas.onlostpointercapture=()=>drag=null;
    canvas.onkeydown=e=>{
      const keys={ArrowUp:[0,.2],ArrowDown:[0,-.2],ArrowLeft:[-.2,0],ArrowRight:[.2,0]};
-     if(keys[e.key]){e.preventDefault();turn(...keys[e.key])}
+     if(keys[e.key]){e.preventDefault();if(panning)move(keys[e.key][0]*.35,-keys[e.key][1]*.35);else turn(...keys[e.key])}
      if(['+','=','-'].includes(e.key))scale(e.key==='-'?-1:1);
    };
    setup();

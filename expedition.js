@@ -188,7 +188,7 @@ window.Expedition=(()=>{
    root.append(make('p','',earned()===5?T('All five badges earned!','Alle fünf Abzeichen gesammelt!'):T('Complete all missions at a station to earn its badge.','Löse alle Missionen einer Station, um das Abzeichen zu erhalten.')));
    ids.forEach(id=>{
      const a=make('a','xp-route');
-     a.href=(id==='surgical-robotics'?'station-7.html?v=three4':location.pathname.endsWith('station-7.html')?'index.html?v=three4':'')+'#station/'+id;
+     a.href=(id==='surgical-robotics'?'station-7.html?v=hd5':location.pathname.endsWith('station-7.html')?'index.html?v=hd5':'')+'#station/'+id;
      a.innerHTML=stamp(id)+'<strong>'+title(id)+'</strong><span>'+count(id)+'/'+total(id)+'</span><span aria-hidden="true">→</span>';
      a.onclick=e=>{
        if(e.ctrlKey||e.metaKey||e.shiftKey)return;
@@ -340,7 +340,8 @@ window.Expedition=(()=>{
  }
  const pack='sparc-demo-offline-v1';
  const files=[
-   'index.html','station-7.html','learning-tools.js?v=lab1','learning-tools.css?v=lab1','expedition.js?v=4','expedition.css?v=4','organ-view.js?v=2',
+   ...['heart','lungs','kidney','brain','large','small','liver','gallbladder','pancreas','spleen','stomach','artery','eye'].map(name=>'atlas/'+name+'.bin'),
+   'index.html','station-7.html','learning-tools.js?v=lab1','learning-tools.css?v=lab1','expedition.js?v=hd5','expedition.css?v=hd5','organ-view.js?v=hd5',
    'station-auth.js','station-content.json','manage.js','laparoscopy.css','laparoscopy.js?v=lab1','organ-activities.css','organ-activities.js?v=belly-1222',
    'dark-mode.css','board-guide.js?v=steps1','circulation-game.css?v=1','circulation-game.js?v=2','station-7-body.css','station-lumi-quizzes.js?v=lab1',
    ...['fau-logo.svg','sparc-logo.svg','abdomen-tiesworks-unlabelled.webp','vascular-textbook.webp','renal-biopsy.webp','station7-anatomy-quality.b64',
@@ -358,12 +359,14 @@ window.Expedition=(()=>{
    const root=show(T('Offline access','Offline-Zugriff'));
    const status=make('p','xp-download');status.setAttribute('role','status');
    const row=make('div','xp-row');
-   root.append(make('p','',T('Save all five stations on this device, including four videos, subtitles and 3D models. About 31 MB. External links, publishing and cloud updates need a connection.','Alle fünf Stationen mit vier Videos, Untertiteln und 3D-Modellen auf diesem Gerät speichern. Etwa 31 MB. Externe Links, Veröffentlichungen und Cloud-Aktualisierungen benötigen Internet.')),status,row);
+   root.append(make('p','',T('Save all five stations on this device, including four videos, subtitles and 3D models. About 36 MB. External links, publishing and cloud updates need a connection.','Alle fünf Stationen mit vier Videos, Untertiteln und 3D-Modellen auf diesem Gerät speichern. Etwa 36 MB. Externe Links, Veröffentlichungen und Cloud-Aktualisierungen benötigen Internet.')),status,row);
    if(!('serviceWorker' in navigator&&'caches' in window)){status.textContent=T('Use a browser with offline support over HTTPS.','Öffne die HTTPS-Seite in einem Browser mit Offline-Unterstützung.');return}
    if(downloading){progressNote();return}
    try{
-     const ready=await caches.has(pack)&&await (await caches.open(pack)).match('saved.flag')&&(await navigator.serviceWorker.getRegistration('./'))?.active;
-     status.textContent=ready?T('Ready offline in this browser.','In diesem Browser offline verfügbar.'):T('Connect to the internet to save a copy.','Zum Speichern wird eine Internetverbindung benötigt.');
+     const flag=await caches.has(pack)&&await (await caches.open(pack)).match('saved.flag');
+     const ready=flag&&(await navigator.serviceWorker.getRegistration('./'))?.active;
+     const stale=ready&&(await flag.text())!=='hd5';
+     status.textContent=stale?T('Update your saved copy to include the new atlas.','Aktualisiere deine Kopie, um den neuen Atlas zu speichern.'):ready?T('Ready offline in this browser.','In diesem Browser offline verfügbar.'):T('Connect to the internet to save a copy.','Zum Speichern wird eine Internetverbindung benötigt.');
      row.append(btn(ready?T('Update copy','Kopie aktualisieren'):T('Save offline','Offline speichern'),saveOffline,'offline','xp-btn xp-main'));
      if(ready)row.append(btn(T('Remove copy','Kopie entfernen'),async()=>{
        if(!confirm(T('Remove downloaded station files? Your badges and results will stay.','Gespeicherte Stationen entfernen? Abzeichen und Ergebnisse bleiben erhalten.')))return;
@@ -393,7 +396,7 @@ window.Expedition=(()=>{
      }
      await Promise.allSettled([save(),save(),save()]);
      if(progress!==files.length||!reg.active)throw Error();
-     await cache.put('saved.flag',new Response('ok'));success=true;
+     await cache.put('saved.flag',new Response('hd5'));success=true;
    }catch{}finally{
      downloading=false;
      if(document.querySelector('.xp-download')){
