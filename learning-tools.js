@@ -37,7 +37,11 @@ window.Study = (() => {
     return box;
   }
   const chapters = {
-    robotics:[[0,'Meet Robi','Robi kennenlernen'],[17.4,'The factory','Die Fabrik'],[33.1,'Robot parts','Roboterteile'],[50.5,'Lina','Lina'],[72,'The battery','Die Batterie'],[84.7,'Repair','Reparatur']],
+    robotics:[
+      [0,'What is robotics?','Was ist Robotik?'],[10.45,'At home','Zu Hause'],[16.94,'In a factory','In der Fabrik'],
+      [24.06,'In space','Im Weltraum'],[30.65,'Medical robots','Medizinroboter'],[43.75,'Surgery','Operationen'],
+      [60.59,'Biopsy','Biopsie'],[75.09,'Rehabilitation','Rehabilitation'],[89.92,'Comparing robots','Roboter im Vergleich']
+    ],
     laparoscopy:[[0,'Small openings','Kleine Zugänge'],[17.47,'Abdominal organs','Bauchorgane'],[34.27,'Working space','Arbeitsraum'],[53.53,'Camera view','Kamerabild'],[72.64,'Pivot point','Drehpunkt'],[89.3,'Training box','Trainingsbox'],[93.74,'Ring transfer','Ringtransfer']],
     catheter:[[0,'Circulation','Blutkreislauf'],[13.8,'Blood vessels','Blutgefäße'],[31.71,'Inside a vessel','Im Blutgefäß'],[39.7,'Catheter motion','Katheterbewegung'],[49,'Path to the heart','Weg zum Herzen'],[69.6,'Right atrium','Rechter Vorhof'],[82.06,'Training model','Übungsmodell'],[90.75,'The target','Das Ziel']],
     biopsy:[[0,'Tissue sample','Gewebeprobe'],[20.94,'Cells','Zellen'],[37,'Kidney location','Lage der Nieren'],[57.2,'Needle biopsy','Nadelbiopsie'],[68.06,'Ultrasound','Ultraschall'],[78.06,'Laboratory','Labor'],[98.85,'Kidney model','Nierenmodell'],[103.8,'Modelling clay','Knetprobe']]
@@ -322,7 +326,7 @@ window.Study = (() => {
     };
     const external=(url,txt)=>'<a target="_blank" rel="noopener noreferrer" href="'+url+'">'+txt+' ↗</a>';
     const notes={
-      robotics:T('The interactive robot and the factory story are teaching illustrations. They show simplified examples of sensors, control and motion.','Der interaktive Roboter und die Fabrikgeschichte veranschaulichen Sensorik, Steuerung und Bewegung in vereinfachter Form.'),
+      robotics:T('The interactive robot and the robotics video are teaching illustrations. They show simplified examples of sensors, control and motion.','Der interaktive Roboter und das Robotikvideo veranschaulichen Sensorik, Steuerung und Bewegung in vereinfachter Form.'),
       laparoscopy:external(commons+'Anatomy_Abdomen_Tiesworks.jpg',T('Abdominal anatomy','Bauchanatomie'))+T(' by Ties van Brussel (Tiesworks), public domain. Labels and lines removed, interactive markers added.',' von Ties van Brussel (Tiesworks), gemeinfrei. Beschriftungen und Linien entfernt, interaktive Markierungen ergänzt.'),
       catheter:T('The AI-generated circulation diagram simplifies the vessel paths and sizes. The training board shows a model route.','Das KI-generierte Kreislaufbild zeigt Gefäßverläufe und Größen vereinfacht. Das Übungsbrett zeigt einen Modellweg.'),
       biopsy:external(commons+'Kidney-Cortex.JPG',T('Kidney cortex','Nierenrinde'))+' · '+external(commons+'Juxtaglomerular_cells.JPG',T('Juxtaglomerular cells','Juxtaglomeruläre Zellen'))+T('. Cropped micrographs by Jpogi, public domain. The clay exercise is a simulation.','. Mikroskopaufnahmen von Jpogi, gemeinfrei, als Ausschnitte gezeigt. Die Übung mit Knete ist eine Simulation.'),
