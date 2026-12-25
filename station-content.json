@@ -5,7 +5,7 @@
       "tag": "The fundamentals",
       "desc": "Meet the building blocks that turn sensing and movement into purposeful action.",
       "why": "A robot combines a physical system with control. Sensors provide information, a controller processes it, and actuators create movement. Robots can be programmed, directly operated by people, or combine both approaches.",
-      "setup": "Explore the five parts of our interactive robot. Then look for similar functions on the demonstration models with a facilitator.",
+      "setup": "Explore the seven parts of Lumi. Then look for similar functions on the demonstration models with a facilitator.",
       "reflect": "If a machine moves, does that automatically make it a robot? What else would you want to know?"
     },
     "laparoscopy": {
@@ -39,7 +39,7 @@
       "tag": "Die Grundlagen",
       "desc": "Entdecke, wie Roboter ihre Umgebung wahrnehmen, Informationen verarbeiten und sich bewegen.",
       "why": "Ein Roboter verbindet einen Körper mit einer Steuerung. Sensoren liefern Informationen, die Steuerung verarbeitet sie und Aktoren sorgen für Bewegung. Roboter können programmiert oder von Menschen bedient werden – manchmal kommt beides zusammen.",
-      "setup": "Entdecke zuerst die Teile unseres interaktiven Roboters. Suche danach gemeinsam mit einer Betreuungsperson ähnliche Funktionen an den Modellen vor Ort.",
+      "setup": "Entdecke zuerst die sieben Bauteile von Lumi. Suche danach gemeinsam mit einer Betreuungsperson ähnliche Funktionen an den Modellen vor Ort.",
       "reflect": "Ist jede Maschine, die sich bewegt, schon ein Roboter? Was möchtest du noch über sie wissen?"
     },
     "laparoscopy": {
