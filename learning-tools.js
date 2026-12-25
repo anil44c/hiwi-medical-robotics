@@ -376,6 +376,7 @@ window.Study = (() => {
       ['.why-experiment','Challenge','Aufgabe'],
       ['.surgical-collection','Body map','Körperkarte'],
       ['.story-video','Video','Video'],
+      ['program-lumi','Program Lumi','Lumi programmieren'],
       ['circulation-game','Organ game','Organspiel'],
       ['board-guide','Animation','Animation'],
       ['#lap-root','Training','Training'],
