@@ -418,6 +418,7 @@ dialog .go{width:100%}
 `
 // The station replaces its content on language changes. Keep the child's blocks in memory.
 let pendingProgram
+window.addEventListener('hashchange',()=>{pendingProgram=null})
 class ProgramLumi extends HTMLElement{
  constructor(){super();this.attachShadow({mode:'open'});this.level=0;this.programs=[[],[],[]];this.done=[false,false,false];this.history=[[],[],[]];this.de=false;this.reduced=matchMedia('(prefers-reduced-motion: reduce)').matches}
  connectedCallback(){
@@ -431,14 +432,7 @@ class ProgramLumi extends HTMLElement{
  this.watch=new IntersectionObserver(entries=>{this.visible=entries[0].isIntersecting;if(this.visible)this.draw();else{this.cancel();if(this.mode==='run'){this.mode='pause';this.sync()}}})
  this.watch.observe(this)
  }
- disconnectedCallback(){
- this.theme?.disconnect();this.watch?.disconnect();this.cancel()
- if(!this.hasAttribute('standalone')){
- const {level,programs,history,done}=this
- const snapshot=pendingProgram={level,programs,history,done}
- queueMicrotask(()=>{if(pendingProgram===snapshot)pendingProgram=null})
- }
- }
+ disconnectedCallback(){this.theme?.disconnect();this.watch?.disconnect();this.cancel()}
  cancel(){cancelAnimationFrame(this.frame);this.frame=0}
  get map(){return levels[this.level]}
  get code(){return this.programs[this.level]}
@@ -545,6 +539,10 @@ class ProgramLumi extends HTMLElement{
  }
  }
  sync(){
+ if(!this.hasAttribute('standalone')&&this.isConnected){
+   const {level,programs,history,done}=this
+   pendingProgram={level,programs,history,done}
+ }
  const n=this.code.length,play=this.mode==='run',lock=play||this.mode==='single',paused=this.mode==='pause'
  this.all('[data-k]').forEach(b=>b.disabled=lock||n>=this.map.limit)
  this.all('.slot:not(.blank)').forEach((b,i)=>{b.disabled=lock;b.classList.toggle('now',this.activeIndex===i&&(lock||paused||this.mode==='error'));b.classList.toggle('bad',this.pc===i&&this.mode==='error')})
